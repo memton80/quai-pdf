@@ -17,7 +17,7 @@
     -->
     <PackageVersion Include="System.Security.Cryptography.Pkcs" Version="10.0.15" />
     <!--
-      Texte des pages (sélection, copie) : PDFium, le moteur PDF de Chrome, compilé par pdfium-binaries
+      Affichage et texte des pages (sélection, copie) : PDFium, le moteur PDF de Chrome, compilé par pdfium-binaries
       (bibliothèque native, Apache-2.0). Paquet Windows pour l'application, paquet Linux pour les tests.
     -->
     <PackageVersion Include="bblanchon.PDFium.Win32" Version="160.0.8165" />
