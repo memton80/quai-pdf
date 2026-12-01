@@ -144,7 +144,7 @@ public sealed class PdfiumRenderedPdf : IRenderedPdf
         }
     }
 
-    private unsafe PdfPageImage? Render(int index, int width, int height, CancellationToken cancellationToken)
+    private PdfPageImage? Render(int index, int width, int height, CancellationToken cancellationToken)
     {
         IntPtr page;
         lock (Gate)
@@ -160,6 +160,7 @@ public sealed class PdfiumRenderedPdf : IRenderedPdf
                 return null;
             }
 
+            // Le document reste ouvert tant qu'une page est en cours de dessin (voir Dispose).
             _rendering++;
             if (_form != IntPtr.Zero)
             {
@@ -167,12 +168,41 @@ public sealed class PdfiumRenderedPdf : IRenderedPdf
             }
         }
 
-        // Tampon de l'image, rempli directement par PDFium (aucune copie).
-        var pixels = GC.AllocateUninitializedArray<byte>(width * height * 4);
-        var bitmap = IntPtr.Zero;
         try
         {
-            fixed (byte* scan = pixels)
+            // Tampon de l'image, rempli directement par PDFium (aucune copie).
+            var pixels = GC.AllocateUninitializedArray<byte>(width * height * 4);
+            return Draw(page, pixels, width, height, cancellationToken) ? new PdfPageImage(pixels, width, height) : null;
+        }
+        finally
+        {
+            lock (Gate)
+            {
+                if (_form != IntPtr.Zero)
+                {
+                    FORM_OnBeforeClosePage(page, _form);
+                }
+
+                FPDF_ClosePage(page);
+                _rendering--;
+                if (_disposed && _rendering == 0)
+                {
+                    Close();
+                }
+            }
+        }
+    }
+
+    /// <summary>
+    /// Dessine la page dans le tampon, par étapes courtes, puis ses champs de formulaire ; faux si le dessin est
+    /// abandonné (document fermé, demande annulée) ou échoue.
+    /// </summary>
+    private unsafe bool Draw(IntPtr page, byte[] pixels, int width, int height, CancellationToken cancellationToken)
+    {
+        fixed (byte* scan = pixels)
+        {
+            var bitmap = IntPtr.Zero;
+            try
             {
                 long deadline = 0;
                 var pause = new IfsdkPause { Version = 1, NeedToPauseNow = &NeedToPauseNow, User = &deadline };
@@ -182,7 +212,7 @@ public sealed class PdfiumRenderedPdf : IRenderedPdf
                     bitmap = FPDFBitmap_CreateEx(width, height, BitmapBgra, (IntPtr)scan, width * 4);
                     if (bitmap == IntPtr.Zero)
                     {
-                        return null;
+                        return false;
                     }
 
                     FPDFBitmap_FillRect(bitmap, 0, 0, width, height, 0xFFFFFFFF);
@@ -198,7 +228,7 @@ public sealed class PdfiumRenderedPdf : IRenderedPdf
                     {
                         if (_disposed || cancellationToken.IsCancellationRequested)
                         {
-                            return null;
+                            return false;
                         }
 
                         deadline = Stopwatch.GetTimestamp() + Slice;
@@ -206,16 +236,11 @@ public sealed class PdfiumRenderedPdf : IRenderedPdf
                     }
                 }
 
-                if (status != RenderDone)
-                {
-                    return null;
-                }
-
                 lock (Gate)
                 {
-                    if (_disposed)
+                    if (status != RenderDone || _disposed)
                     {
-                        return null;
+                        return false;
                     }
 
                     if (_form != IntPtr.Zero)
@@ -223,30 +248,19 @@ public sealed class PdfiumRenderedPdf : IRenderedPdf
                         FPDF_FFLDraw(_form, bitmap, page, 0, 0, width, height, 0, RenderAnnotations);
                     }
                 }
+
+                return true;
             }
-
-            return new PdfPageImage(pixels, width, height);
-        }
-        finally
-        {
-            lock (Gate)
+            finally
             {
-                FPDF_RenderPage_Close(page);
-                if (bitmap != IntPtr.Zero)
+                // Avant que le tampon ne soit plus épinglé : PDFium n'y touche plus après ceci.
+                lock (Gate)
                 {
-                    FPDFBitmap_Destroy(bitmap);
-                }
-
-                if (_form != IntPtr.Zero)
-                {
-                    FORM_OnBeforeClosePage(page, _form);
-                }
-
-                FPDF_ClosePage(page);
-                _rendering--;
-                if (_disposed && _rendering == 0)
-                {
-                    Close();
+                    FPDF_RenderPage_Close(page);
+                    if (bitmap != IntPtr.Zero)
+                    {
+                        FPDFBitmap_Destroy(bitmap);
+                    }
                 }
             }
         }
