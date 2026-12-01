@@ -95,24 +95,24 @@ internal static class SmokeTest
             Check(document.PageCount == 3, $"3 pages attendues, {document.PageCount} affichées");
             Check(document.Editability == PdfEditability.Editable, $"document modifiable attendu ({document.Editability})");
 
-            // Les tailles données par Windows (affichage) sont celles que calcule PDFsharp (pixels à 96 ppp).
+            // Les tailles données par PDFium (affichage) sont celles que calcule PDFsharp (pixels à 96 ppp).
             var expected = PdfOperations.PageSizes(File.ReadAllBytes(sample));
             for (var i = 0; i < expected.Count; i++)
             {
                 var shown = document.Pages[i].Size;
                 Check(
                     Math.Abs(shown.Width - expected[i].Width) < 1.5 && Math.Abs(shown.Height - expected[i].Height) < 1.5,
-                    $"page {i + 1} : taille Windows {Describe(shown)} au lieu de {Describe(expected[i])}");
+                    $"page {i + 1} : taille affichée {Describe(shown)} au lieu de {Describe(expected[i])}");
             }
 
             Check(window.View.ShownPageNumber == 1, $"numéro de page affiché : {window.View.ShownPageNumber} au lieu de 1");
             Check(!window.View.ReadOnlyBannerShown, "bandeau « Lecture seule » sur un document modifiable");
-            report.Add("Tailles des pages (Windows) : " + string.Join(" ; ", document.Pages.Select(p => Describe(p.Size))));
+            report.Add("Tailles des pages (PDFium) : " + string.Join(" ; ", document.Pages.Select(p => Describe(p.Size))));
 
-            // Images des pages : dessinées par le moteur PDF de Windows.
-            var rendered = document.Rendered as WindowsRenderedPdf ?? throw new InvalidOperationException("Moteur d'affichage inattendu.");
-            var bitmap = await rendered.RenderAsync(0, 400);
-            Check(bitmap is { PixelWidth: 400 }, $"rendu direct de la page 1 : {bitmap?.PixelWidth} px de large");
+            // Images des pages : dessinées par PDFium.
+            var rendered = document.Rendered as PdfiumRenderedPdf ?? throw new InvalidOperationException("Moteur d'affichage inattendu.");
+            var image = await rendered.RenderAsync(0, 400);
+            Check(image is { Width: 400 }, $"rendu direct de la page 1 : {image?.Width} px de large");
             await WaitForAsync(() => window.View.RenderedPageCount > 0, "pages dessinées à l'écran");
             report.Add($"Pages dessinées à l'écran : {window.View.RenderedPageCount}");
             await Task.Delay(800);
@@ -466,8 +466,8 @@ internal static class SmokeTest
 
     /// <summary>
     /// Zones de texte, par le même chemin que la souris et le clavier : l'outil « Texte », l'éditeur posé sur la page,
-    /// le texte tapé, puis sa modification, son déplacement, sa suppression et l'annulation. Vérifie aussi que le moteur
-    /// de Windows dessine bien l'apparence écrite (pixels sombres là où est la zone).
+    /// le texte tapé, puis sa modification, son déplacement, sa suppression et l'annulation. Vérifie aussi que PDFium
+    /// dessine bien l'apparence écrite (pixels sombres là où est la zone).
     /// </summary>
     private static async Task TextBoxesAsync(MainWindow window, DocumentViewModel document, IntPtr hwnd, string directory, List<string> report)
     {
@@ -486,10 +486,10 @@ internal static class SmokeTest
         Check(Math.Abs(box.Area.X - place.X) < 1.5 && Math.Abs(box.Area.Y - place.Y) < 1.5, $"place de la zone : {box.Area}");
         Check(document.SelectedTextBox == box, "zone ajoutée sélectionnée");
 
-        // Le moteur de Windows dessine l'apparence écrite par Quai PDF (celle que liront aussi Chrome, Firefox, Acrobat).
+        // PDFium dessine l'apparence écrite par Quai PDF (celle que liront aussi Chrome, Firefox, Acrobat).
         await WaitForAsync(() => window.View.TextBoxOutlineCount > 0, "contour de la zone sélectionnée");
         var after = await DarkPixelsAsync(document, 0, box.Area);
-        Check(after > before + 30, $"Windows ne dessine pas la zone de texte ({before} pixels sombres avant, {after} après)");
+        Check(after > before + 30, $"la zone de texte n'est pas dessinée ({before} pixels sombres avant, {after} après)");
         await Task.Delay(800);
         await CaptureAsync(hwnd, directory, "2h-zone-texte.png", report);
 
@@ -514,11 +514,11 @@ internal static class SmokeTest
 
         document.IsTextToolActive = false;
         document.SelectTextBox(null);
-        report.Add($"Zones de texte : ajout, modification, couleur, déplacement, suppression, annulation ; dessinée par Windows ({before} → {after} pixels sombres) : OK");
+        report.Add($"Zones de texte : ajout, modification, couleur, déplacement, suppression, annulation ; dessinée ({before} → {after} pixels sombres) : OK");
     }
 
     /// <summary>
-    /// Surligneur : un mot balayé avec l'outil (mêmes appels que la souris), dessiné par le moteur de Windows en couleur
+    /// Surligneur : un mot balayé avec l'outil (mêmes appels que la souris), dessiné par PDFium en couleur
     /// sans cacher le texte ; puis choisi d'un clic, recoloré, supprimé, rétabli.
     /// </summary>
     private static async Task HighlightsAsync(MainWindow window, DocumentViewModel document, IntPtr hwnd, string directory, List<string> report)
@@ -541,9 +541,9 @@ internal static class SmokeTest
         var highlight = document.Highlights(0);
         Check(highlight.Count == 1, $"{highlight.Count} surlignage(s) au lieu d'un");
 
-        // Le moteur de Windows dessine l'apparence : le papier prend la couleur, l'encre reste noire (fusion « produit »).
+        // PDFium dessine l'apparence : le papier prend la couleur, l'encre reste noire (fusion « produit »).
         var (darkAfter, tintAfter) = await InkAndTintAsync(document, 0, area);
-        Check(tintAfter > tintBefore + 50, $"Windows ne colore pas le mot ({tintBefore} → {tintAfter} pixels jaunes)");
+        Check(tintAfter > tintBefore + 50, $"le mot n'est pas coloré ({tintBefore} → {tintAfter} pixels jaunes)");
         Check(darkAfter >= darkBefore * 0.8, $"le surlignage cache le texte ({darkBefore} → {darkAfter} pixels sombres)");
         await WaitForAsync(() => window.View.RenderedPageCount > 0, "pages redessinées");
         await Task.Delay(800);
@@ -565,15 +565,13 @@ internal static class SmokeTest
         await document.UndoCommand.ExecuteAsync(null);
         Check(document.Highlights(0).Count == 1, "annulation de la suppression du surlignage");
         document.SelectHighlight(null);
-        report.Add($"Surligneur : mot balayé, choisi, recoloré, supprimé, rétabli ; dessiné par Windows ({tintBefore} → {tintAfter} pixels jaunes, {darkBefore} → {darkAfter} pixels d'encre) : OK");
+        report.Add($"Surligneur : mot balayé, choisi, recoloré, supprimé, rétabli ; dessiné ({tintBefore} → {tintAfter} pixels jaunes, {darkBefore} → {darkAfter} pixels d'encre) : OK");
     }
 
-    /// <summary>Pixels d'encre et pixels jaunes (rouge et vert hauts, bleu bas) d'un rectangle, dessiné par Windows.</summary>
+    /// <summary>Pixels d'encre et pixels jaunes (rouge et vert hauts, bleu bas) d'un rectangle, dessiné par PDFium.</summary>
     private static async Task<(int Dark, int Yellow)> InkAndTintAsync(DocumentViewModel document, int page, PdfRect area)
     {
-        var rendered = document.Rendered as WindowsRenderedPdf ?? throw new InvalidOperationException("Moteur d'affichage inattendu.");
-        var width = (uint)Math.Round(document.Pages[page].Size.Width);
-        var pixels = await rendered.RenderPixelsAsync(page, width) ?? throw new InvalidOperationException("Page non dessinée.");
+        var pixels = await RenderAt100Async(document, page);
         var scale = pixels.Width / document.Pages[page].Size.Width;
         int dark = 0, yellow = 0;
         for (var y = (int)(area.Y * scale); y < Math.Min(pixels.Height, (int)(area.Bottom * scale)); y++)
@@ -602,12 +600,17 @@ internal static class SmokeTest
         return boxes[0];
     }
 
-    /// <summary>Pixels sombres d'un rectangle de la page (pixels à 100 %), dessinée par le moteur de Windows.</summary>
+    /// <summary>Page dessinée par le moteur d'affichage de l'application, à 100 %.</summary>
+    private static async Task<PdfPageImage> RenderAt100Async(DocumentViewModel document, int page)
+    {
+        var rendered = document.Rendered as PdfiumRenderedPdf ?? throw new InvalidOperationException("Moteur d'affichage inattendu.");
+        return await rendered.RenderAsync(page, Math.Round(document.Pages[page].Size.Width)) ?? throw new InvalidOperationException("Page non dessinée.");
+    }
+
+    /// <summary>Pixels sombres d'un rectangle de la page (pixels à 100 %), dessinée par PDFium.</summary>
     private static async Task<int> DarkPixelsAsync(DocumentViewModel document, int page, PdfRect area)
     {
-        var rendered = document.Rendered as WindowsRenderedPdf ?? throw new InvalidOperationException("Moteur d'affichage inattendu.");
-        var width = (uint)Math.Round(document.Pages[page].Size.Width);
-        var pixels = await rendered.RenderPixelsAsync(page, width) ?? throw new InvalidOperationException("Page non dessinée.");
+        var pixels = await RenderAt100Async(document, page);
         var scale = pixels.Width / document.Pages[page].Size.Width;
         var dark = 0;
         for (var y = (int)(area.Y * scale); y < Math.Min(pixels.Height, (int)(area.Bottom * scale)); y++)

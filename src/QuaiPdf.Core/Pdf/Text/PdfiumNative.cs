@@ -3,8 +3,9 @@ using System.Runtime.InteropServices;
 namespace QuaiPdf.Core.Pdf.Text;
 
 /// <summary>
-/// Fonctions de PDFium utilisées par Quai PDF (API C publique, <c>fpdfview.h</c>, <c>fpdf_text.h</c> et
-/// <c>fpdf_doc.h</c>). La bibliothèque n'est pas prévue pour plusieurs fils : tout appel passe par <see cref="Gate"/>.
+/// Fonctions de PDFium utilisées par Quai PDF (API C publique : <c>fpdfview.h</c>, <c>fpdf_text.h</c>,
+/// <c>fpdf_doc.h</c>, <c>fpdf_annot.h</c>, <c>fpdf_progressive.h</c> et <c>fpdf_formfill.h</c>). La bibliothèque n'est
+/// pas prévue pour plusieurs fils : tout appel passe par <see cref="Gate"/>.
 /// Le type C <c>unsigned long</c> fait 32 bits sous Windows et 64 bits sous Linux : <see cref="CULong"/>.
 /// </summary>
 internal static class PdfiumNative
@@ -192,13 +193,32 @@ internal static class PdfiumNative
     [DllImport(Library)]
     public static extern CULong FPDFAnnot_GetStringValue(IntPtr annotation, [MarshalAs(UnmanagedType.LPUTF8Str)] string key, [Out] byte[]? buffer, CULong length);
 
-    // ----- Rendu (tests : vérifier qu'une apparence est dessinée au bon endroit), fpdfview.h -----
+    // ----- Rendu des pages, fpdfview.h -----
 
     /// <summary>Dessiner aussi les annotations (<c>FPDF_ANNOT</c>).</summary>
     public const int RenderAnnotations = 0x01;
 
+    /// <summary>Image en BGRA, 4 octets par pixel (<c>FPDFBitmap_BGRA</c>).</summary>
+    public const int BitmapBgra = 4;
+
+    [StructLayout(LayoutKind.Sequential)]
+    public struct FsSizeF
+    {
+        public float Width;
+        public float Height;
+    }
+
+    /// <summary>Taille d'une page (rotation comprise) sans analyser son contenu.</summary>
+    [DllImport(Library)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    public static extern bool FPDF_GetPageSizeByIndexF(IntPtr document, int index, out FsSizeF size);
+
     [DllImport(Library)]
     public static extern IntPtr FPDFBitmap_Create(int width, int height, int alpha);
+
+    /// <summary>Image posée sur un tampon fourni par l'appelant (gardé par lui, jamais libéré par PDFium).</summary>
+    [DllImport(Library)]
+    public static extern IntPtr FPDFBitmap_CreateEx(int width, int height, int format, IntPtr firstScan, int stride);
 
     [DllImport(Library)]
     public static extern int FPDFBitmap_FillRect(IntPtr bitmap, int left, int top, int width, int height, uint color);
@@ -214,4 +234,57 @@ internal static class PdfiumNative
 
     [DllImport(Library)]
     public static extern void FPDFBitmap_Destroy(IntPtr bitmap);
+
+    // ----- Rendu par étapes, fpdf_progressive.h (comme Chrome : PDFium rend la main entre deux étapes) -----
+
+    /// <summary>Rendu à poursuivre (<c>FPDF_RENDER_TOBECONTINUED</c>).</summary>
+    public const int RenderToBeContinued = 1;
+
+    /// <summary>Rendu terminé (<c>FPDF_RENDER_DONE</c>).</summary>
+    public const int RenderDone = 2;
+
+    /// <summary>
+    /// <c>IFSDK_PAUSE</c> : PDFium demande à <see cref="NeedToPauseNow"/> s'il doit s'interrompre (pointeur de
+    /// fonction C sans convention particulière, donc <c>cdecl</c>).
+    /// </summary>
+    [StructLayout(LayoutKind.Sequential)]
+    public unsafe struct IfsdkPause
+    {
+        public int Version;
+        public delegate* unmanaged[Cdecl]<IfsdkPause*, int> NeedToPauseNow;
+        public void* User;
+    }
+
+    [DllImport(Library)]
+    public static extern unsafe int FPDF_RenderPageBitmap_Start(
+        IntPtr bitmap, IntPtr page, int startX, int startY, int sizeX, int sizeY, int rotate, int flags, IfsdkPause* pause);
+
+    [DllImport(Library)]
+    public static extern unsafe int FPDF_RenderPage_Continue(IntPtr page, IfsdkPause* pause);
+
+    [DllImport(Library)]
+    public static extern void FPDF_RenderPage_Close(IntPtr page);
+
+    // ----- Champs de formulaire, fpdf_formfill.h (dessinés à part : FPDF_RenderPageBitmap les ignore) -----
+
+    /// <summary>
+    /// Taille réservée à <c>FPDF_FORMFILLINFO</c> (version 1 : un entier et une trentaine de pointeurs de fonction,
+    /// tous laissés à zéro : PDFium vérifie chacun avant de l'appeler).
+    /// </summary>
+    public const int FormFillInfoSize = 512;
+
+    [DllImport(Library)]
+    public static extern IntPtr FPDFDOC_InitFormFillEnvironment(IntPtr document, IntPtr formInfo);
+
+    [DllImport(Library)]
+    public static extern void FPDFDOC_ExitFormFillEnvironment(IntPtr form);
+
+    [DllImport(Library)]
+    public static extern void FORM_OnAfterLoadPage(IntPtr page, IntPtr form);
+
+    [DllImport(Library)]
+    public static extern void FORM_OnBeforeClosePage(IntPtr page, IntPtr form);
+
+    [DllImport(Library)]
+    public static extern void FPDF_FFLDraw(IntPtr form, IntPtr bitmap, IntPtr page, int startX, int startY, int sizeX, int sizeY, int rotate, int flags);
 }

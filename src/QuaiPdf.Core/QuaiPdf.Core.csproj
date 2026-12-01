@@ -6,7 +6,7 @@
     <Platforms>AnyCPU;x64;ARM64</Platforms>
     <!-- Analyse de compatibilité trimming / AOT à la compilation : l'application est réduite à la publication. -->
     <IsAotCompatible>true</IsAotCompatible>
-    <!-- Mémoire native confiée à PDFium (Pdf/Text/PdfTextDocument.cs). -->
+    <!-- Mémoire native confiée à PDFium (Pdf/PdfiumRenderer.cs, Pdf/Text/PdfTextDocument.cs). -->
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
 

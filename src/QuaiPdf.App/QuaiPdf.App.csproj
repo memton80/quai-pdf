@@ -76,7 +76,7 @@
   <!--
     Allègement de la publication (repris de Quai) :
     - WebView2 : ni Microsoft.Web.WebView2.Core.dll ni WebView2Loader.dll ne sont copiées. Aucune application web
-      cachée dans Quai PDF : les pages sont dessinées par le moteur PDF de Windows (Windows.Data.Pdf).
+      cachée dans Quai PDF : les pages sont dessinées par PDFium (bibliothèque native, voir QuaiPdf.Core).
     - Langues de WinUI : seuls le français et l'anglais (repli) sont gardés, l'interface est forcée en fr-FR.
     - Carte (map.html) de WinUI : sert au contrôle MapControl, absent de Quai PDF.
     - Outils de diagnostic du runtime .NET : retirés à la publication seulement.

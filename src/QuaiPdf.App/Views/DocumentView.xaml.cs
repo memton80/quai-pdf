@@ -419,7 +419,7 @@ public sealed partial class DocumentView : UserControl
             }
 
             _realized.Remove(element);
-            element.Tag = null;
+            CancelRender(element);
             AnnotationLayer(element)?.Children.Clear();
             if (PageImage(element) is { } image)
             {
@@ -441,28 +441,63 @@ public sealed partial class DocumentView : UserControl
     private async Task RenderPageAsync(FrameworkElement element, int index)
     {
         if (PageImage(element) is not { } image
-            || ViewModel.Rendered is not WindowsRenderedPdf rendered
+            || ViewModel.Rendered is not { } rendered
             || index >= ViewModel.Pages.Count)
         {
             return;
         }
 
-        // Jeton : seule la dernière demande pour cet élément affiche son image.
-        var token = new object();
-        element.Tag = token;
+        var request = StartRender(element);
         var scale = XamlRoot?.RasterizationScale ?? 1;
         try
         {
-            var bitmap = await rendered.RenderAsync(index, ViewModel.Pages[index].DisplayWidth * scale);
-            if (bitmap is not null && ReferenceEquals(element.Tag, token))
+            var page = await rendered.RenderAsync(index, ViewModel.Pages[index].DisplayWidth * scale, request.Token);
+            if (page is not null && ReferenceEquals(element.Tag, request))
             {
-                image.Source = bitmap;
+                image.Source = PageImages.ToBitmap(page);
             }
         }
         catch (Exception ex)
         {
             _logger.LogWarning(ex, "Page {Page} non dessinée", index + 1);
         }
+        finally
+        {
+            EndRender(element, request);
+        }
+    }
+
+    /// <summary>
+    /// Nouvelle demande d'image pour une page ou une vignette (gardée dans son <c>Tag</c>) : la précédente est
+    /// abandonnée, PDFium passe aux images encore attendues. Seule la dernière demande affiche son image.
+    /// </summary>
+    private static CancellationTokenSource StartRender(FrameworkElement element)
+    {
+        CancelRender(element);
+        var request = new CancellationTokenSource();
+        element.Tag = request;
+        return request;
+    }
+
+    /// <summary>Abandonne l'image attendue (page ou vignette qui quitte l'écran).</summary>
+    private static void CancelRender(FrameworkElement element)
+    {
+        if (element.Tag is CancellationTokenSource request)
+        {
+            request.Cancel();
+        }
+
+        element.Tag = null;
+    }
+
+    private static void EndRender(FrameworkElement element, CancellationTokenSource request)
+    {
+        if (ReferenceEquals(element.Tag, request))
+        {
+            element.Tag = null;
+        }
+
+        request.Dispose();
     }
 
     // Une page : Border > TextPageSurface > [Image, Viewbox > Canvas] (voir le modèle dans DocumentView.xaml).
@@ -771,7 +806,7 @@ public sealed partial class DocumentView : UserControl
     {
         if (args.InRecycleQueue)
         {
-            args.ItemContainer.Tag = null;
+            CancelRender(args.ItemContainer);
             if (ThumbnailImage(args.ItemContainer) is { } image)
             {
                 image.Source = null;
@@ -798,25 +833,28 @@ public sealed partial class DocumentView : UserControl
 
     private async Task RenderThumbnailAsync(SelectorItem container, int index)
     {
-        if (ThumbnailImage(container) is not { } image || ViewModel.Rendered is not WindowsRenderedPdf rendered)
+        if (ThumbnailImage(container) is not { } image || ViewModel.Rendered is not { } rendered)
         {
             return;
         }
 
-        var token = new object();
-        container.Tag = token;
+        var request = StartRender(container);
         var scale = XamlRoot?.RasterizationScale ?? 1;
         try
         {
-            var bitmap = await rendered.RenderAsync(index, PageItemViewModel.ThumbnailWidth * scale);
-            if (bitmap is not null && ReferenceEquals(container.Tag, token))
+            var page = await rendered.RenderAsync(index, PageItemViewModel.ThumbnailWidth * scale, request.Token);
+            if (page is not null && ReferenceEquals(container.Tag, request))
             {
-                image.Source = bitmap;
+                image.Source = PageImages.ToBitmap(page);
             }
         }
         catch (Exception ex)
         {
             _logger.LogWarning(ex, "Vignette {Page} non dessinée", index + 1);
+        }
+        finally
+        {
+            EndRender(container, request);
         }
     }
 

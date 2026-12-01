@@ -50,7 +50,7 @@ internal static class AppServices
         services.AddSingleton<FeedbackSender>();
 
         // PDF : affichage par Windows, modifications par PDFsharp (dans QuaiPdf.Core)
-        services.AddSingleton<IPdfRenderer, WindowsPdfRenderer>();
+        services.AddSingleton<IPdfRenderer, PdfiumRenderer>();
 
         // View-models : un document par onglet, créé par l'espace de travail (et libéré par lui à la fermeture de
         // l'onglet, d'où la fabrique plutôt qu'un enregistrement « transient » que le conteneur garderait).

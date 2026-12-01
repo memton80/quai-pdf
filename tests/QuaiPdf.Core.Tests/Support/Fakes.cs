@@ -15,7 +15,7 @@ public sealed class FakeStrings : IStrings
 
 /// <summary>
 /// Moteur d'affichage de test : tailles lues avec PDFsharp. <see cref="RequiredPassword"/> simule un document chiffré
-/// (le moteur de Windows demande alors un mot de passe).
+/// (le moteur d'affichage demande alors un mot de passe).
 /// </summary>
 public sealed class FakeRenderer : IPdfRenderer
 {
@@ -55,6 +55,13 @@ public sealed class FakeRendered(IReadOnlyList<PdfPageSize> pages) : IRenderedPd
     public IReadOnlyList<PdfPageSize> Pages { get; } = pages;
 
     public bool Disposed { get; private set; }
+
+    /// <summary>Page blanche d'un pixel de haut : les view-models ne regardent jamais les images.</summary>
+    public Task<PdfPageImage?> RenderAsync(int index, double pixelWidth, CancellationToken cancellationToken = default)
+    {
+        var width = Math.Max(1, (int)pixelWidth);
+        return Task.FromResult<PdfPageImage?>(Disposed ? null : new PdfPageImage(Enumerable.Repeat((byte)0xFF, width * 4).ToArray(), width, 1));
+    }
 
     public void Dispose() => Disposed = true;
 }
