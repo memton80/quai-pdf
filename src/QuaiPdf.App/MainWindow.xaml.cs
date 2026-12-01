@@ -45,7 +45,10 @@ public sealed partial class MainWindow : Window
         Title = Workspace.WindowTitle;
         ExtendsContentIntoTitleBar = true;
         SetTitleBar(DragRegion);
-        AppWindow.TitleBar.PreferredHeightOption = TitleBarHeightOption.Tall;
+
+        // Boutons Réduire / Agrandir / Fermer de hauteur standard (32 px) : ils tiennent dans la bande des onglets
+        // (40 px). En hauteur « haute » (48 px), ils débordaient sur la barre de commandes en dessous.
+        AppWindow.TitleBar.PreferredHeightOption = TitleBarHeightOption.Standard;
         AppWindow.Changed += (_, args) =>
         {
             if (args.DidSizeChange || args.DidPresenterChange)
@@ -90,6 +93,13 @@ public sealed partial class MainWindow : Window
 
     /// <summary>Onglet sélectionné dans la barre de titre (test de fumée).</summary>
     internal object? SelectedTab => Tabs.SelectedItem;
+
+    /// <summary>
+    /// Hauteur des boutons Réduire / Agrandir / Fermer et de la bande des onglets, en pixels indépendants (test de
+    /// fumée : les boutons ne doivent pas déborder sur la barre de commandes).
+    /// </summary>
+    internal (double Buttons, double TabStrip) TitleBarHeights =>
+        (AppWindow.TitleBar.Height / Math.Max(RootGrid.XamlRoot?.RasterizationScale ?? 1, 0.1), Tabs.ActualHeight);
 
     // ----- Onglets -----
 

@@ -92,6 +92,11 @@ internal static class SmokeTest
             var document = workspace.Selected;
             Check(workspace.Documents.Count == 1, $"le premier document s'ouvre dans l'onglet d'accueil ({workspace.Documents.Count} onglets)");
             Check(ReferenceEquals(window.SelectedTab, document), "onglet du document sélectionné dans la barre de titre");
+
+            // Les boutons de la fenêtre tiennent dans la bande des onglets : rien ne déborde sur la barre de commandes.
+            var (buttons, tabStrip) = window.TitleBarHeights;
+            Check(buttons > 0 && buttons <= tabStrip + 0.5, $"boutons de la fenêtre ({buttons:0.#} px) plus hauts que la bande des onglets ({tabStrip:0.#} px)");
+            report.Add($"Barre de titre : boutons {buttons:0.#} px, bande des onglets {tabStrip:0.#} px");
             Check(document.PageCount == 3, $"3 pages attendues, {document.PageCount} affichées");
             Check(document.Editability == PdfEditability.Editable, $"document modifiable attendu ({document.Editability})");
 
