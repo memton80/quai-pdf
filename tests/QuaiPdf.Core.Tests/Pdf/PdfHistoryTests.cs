@@ -55,6 +55,54 @@ public sealed class PdfHistoryTests
     }
 
     [Fact]
+    public void MaxBytes_ForgetsOldestStepsOfLargeDocument()
+    {
+        var history = new PdfHistory(maxBytes: 250);
+        for (var i = 0; i < 5; i++)
+        {
+            history.Record(new byte[100]);
+        }
+
+        Assert.Equal(2, history.UndoCount);
+        Assert.Equal(200, history.Bytes);
+    }
+
+    [Fact]
+    public void MaxBytes_AlwaysKeepsLastStep()
+    {
+        var history = new PdfHistory(maxBytes: 10);
+        var previous = new byte[100];
+
+        history.Record(new byte[100]);
+        history.Record(previous);
+
+        Assert.Equal(1, history.UndoCount);
+        Assert.Same(previous, history.UndoTarget);
+    }
+
+    [Fact]
+    public void Bytes_FollowUndoRedoAndClear()
+    {
+        var history = new PdfHistory();
+        history.Record(new byte[10]);
+        history.Record(new byte[20]);
+        Assert.Equal(30, history.Bytes);
+
+        history.Undone(new byte[40]);
+        Assert.Equal(50, history.Bytes);
+
+        history.Redone(new byte[20]);
+        Assert.Equal(30, history.Bytes);
+
+        history.Undone(new byte[40]);
+        history.Record(new byte[5]);
+        Assert.Equal(15, history.Bytes);
+
+        history.Clear();
+        Assert.Equal(0, history.Bytes);
+    }
+
+    [Fact]
     public void Undo_WhenEmpty_Throws()
     {
         Assert.Throws<InvalidOperationException>(() => new PdfHistory().Undone([1]));
