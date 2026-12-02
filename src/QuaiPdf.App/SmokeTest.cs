@@ -126,6 +126,28 @@ internal static class SmokeTest
             var header = File.ReadAllBytes(png).Take(8).ToArray();
             Check(header.SequenceEqual(new byte[] { 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A }), "page exportée en PNG");
             report.Add($"Page exportée en PNG : {new FileInfo(png).Length} octets");
+
+            // Impression : PDFium dessine les pages sur une imprimante (« Microsoft Print to PDF », vers un fichier).
+            var printed = Path.Combine(directory, "impression.pdf");
+            using (var printer = PdfiumPrinter.Open(File.ReadAllBytes(sample), null))
+            {
+                try
+                {
+                    if (services.GetRequiredService<PrintService>().PrintToFile(printer, "Microsoft Print to PDF", printed))
+                    {
+                        await WaitForAsync(() => File.Exists(printed) && new FileInfo(printed).Length > 0, "fichier écrit par « Microsoft Print to PDF »");
+                        report.Add($"Impression ({printer.Pages.Count} pages) vers « Microsoft Print to PDF » : {new FileInfo(printed).Length} octets");
+                    }
+                    else
+                    {
+                        report.Add("Impression : imprimante « Microsoft Print to PDF » absente de cette machine, vérification sautée");
+                    }
+                }
+                catch (IOException ex)
+                {
+                    report.Add($"Impression : travail refusé par le spouleur de cette machine ({ex.Message}), vérification sautée");
+                }
+            }
             await WaitForAsync(() => window.View.RenderedPageCount > 0, "pages dessinées à l'écran");
             report.Add($"Pages dessinées à l'écran : {window.View.RenderedPageCount}");
             await Task.Delay(800);

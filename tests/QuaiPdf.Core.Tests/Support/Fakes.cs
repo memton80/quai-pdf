@@ -145,6 +145,17 @@ public sealed class FakeFileDialogs : IFileDialogs
     public Task<string?> PickFolderAsync() => Task.FromResult(FolderPath);
 }
 
+public sealed class FakePrinter : IPrintService
+{
+    public List<(int Pages, string JobName, int CurrentPage, bool CanPrint)> Jobs { get; } = [];
+
+    public Task<bool> PrintAsync(PdfiumPrinter document, string jobName, int currentPage)
+    {
+        Jobs.Add((document.Pages.Count, jobName, currentPage, document.CanPrint));
+        return Task.FromResult(true);
+    }
+}
+
 public sealed class FakeImageWriter : IImageWriter
 {
     public List<(string Path, PdfPageImage Image, double Dpi)> Saved { get; } = [];

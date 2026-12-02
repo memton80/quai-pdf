@@ -735,4 +735,13 @@
   <data name="Picker_PngImage" xml:space="preserve">
     <value>Image PNG</value>
   </data>
+  <data name="Toolbar_PrintMenu" xml:space="preserve">
+    <value>Imprimer… (Ctrl+P)</value>
+  </data>
+  <data name="Error_PrintTitle" xml:space="preserve">
+    <value>Imprimer</value>
+  </data>
+  <data name="Error_PrintForbidden" xml:space="preserve">
+    <value>L'auteur de ce document a interdit son impression : Quai PDF respecte ce choix.</value>
+  </data>
 </root>

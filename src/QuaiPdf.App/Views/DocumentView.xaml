@@ -271,6 +271,11 @@
                                     </MenuFlyoutItem.Icon>
                                 </MenuFlyoutItem>
                                 <MenuFlyoutSeparator />
+                                <MenuFlyoutItem Command="{x:Bind ViewModel.PrintCommand}" Text="{l:Str Key=Toolbar_PrintMenu}">
+                                    <MenuFlyoutItem.Icon>
+                                        <FontIcon Glyph="&#xE749;" />
+                                    </MenuFlyoutItem.Icon>
+                                </MenuFlyoutItem>
                                 <MenuFlyoutItem Command="{x:Bind ViewModel.SaveAsCommand}" Text="{l:Str Key=Toolbar_SaveAs}">
                                     <MenuFlyoutItem.Icon>
                                         <FontIcon Glyph="&#xE792;" />

@@ -44,6 +44,7 @@ public sealed partial class DocumentViewModel : ObservableObject, IDisposable
     private readonly IClipboard _clipboard;
     private readonly IUriLauncher? _launcher;
     private readonly IImageWriter? _images;
+    private readonly IPrintService? _printer;
     private readonly ILogger _logger;
     private readonly PdfHistory _history = new();
 
@@ -69,7 +70,8 @@ public sealed partial class DocumentViewModel : ObservableObject, IDisposable
         IClipboard clipboard,
         ILogger<DocumentViewModel>? logger = null,
         IUriLauncher? launcher = null,
-        IImageWriter? images = null)
+        IImageWriter? images = null,
+        IPrintService? printer = null)
     {
         _renderer = renderer;
         _dialogs = dialogs;
@@ -78,6 +80,7 @@ public sealed partial class DocumentViewModel : ObservableObject, IDisposable
         _clipboard = clipboard;
         _launcher = launcher;
         _images = images;
+        _printer = printer;
         _logger = logger ?? NullLogger<DocumentViewModel>.Instance;
         Zoom = 1;
         CurrentPageNumber = 1;
@@ -1003,6 +1006,7 @@ public sealed partial class DocumentViewModel : ObservableObject, IDisposable
         DeleteSelectedTextBoxCommand.NotifyCanExecuteChanged();
         RefreshHighlightCommands();
         RefreshPageCommands();
+        PrintCommand.NotifyCanExecuteChanged();
         RefreshTargetCommands();
     }
 }

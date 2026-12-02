@@ -21,6 +21,9 @@ internal static class PdfiumNative
     /// <summary>Droit « copier ou extraire le texte » (bit 5 des permissions, ISO 32000-1, tableau 22).</summary>
     public const uint PermissionExtract = 1 << 4;
 
+    /// <summary>Droit « imprimer » (bit 3 des permissions, ISO 32000-1, tableau 22).</summary>
+    public const uint PermissionPrint = 1 << 2;
+
     private static readonly Lazy<bool> Initialized = new(() =>
     {
         FPDF_InitLibrary();
@@ -277,6 +280,13 @@ internal static class PdfiumNative
 
     [DllImport(Library)]
     public static extern int FPDFBitmap_FillRect(IntPtr bitmap, int left, int top, int width, int height, uint color);
+
+    /// <summary>Rendu pour l'impression (<c>FPDF_PRINTING</c>) : annotations « à imprimer » seulement, comme Acrobat.</summary>
+    public const int RenderPrinting = 0x800;
+
+    /// <summary>Dessin sur un contexte GDI (imprimante) : Windows seulement.</summary>
+    [DllImport(Library)]
+    public static extern void FPDF_RenderPage(IntPtr deviceContext, IntPtr page, int startX, int startY, int sizeX, int sizeY, int rotate, int flags);
 
     [DllImport(Library)]
     public static extern void FPDF_RenderPageBitmap(IntPtr bitmap, IntPtr page, int startX, int startY, int sizeX, int sizeY, int rotate, int flags);

@@ -79,6 +79,7 @@ public sealed partial class MainWindow : Window
         // Les boîtes de dialogue et sélecteurs de fichiers ont besoin de la fenêtre.
         services.GetRequiredService<DialogService>().Root = RootGrid;
         services.GetRequiredService<FileDialogs>().WindowId = AppWindow.Id;
+        services.GetRequiredService<PrintService>().Owner = WinRT.Interop.WindowNative.GetWindowHandle(this);
         services.GetRequiredService<ThemeService>().Attach(this, RootGrid);
 
         Workspace.Documents.CollectionChanged += OnDocumentsChanged;
@@ -266,6 +267,7 @@ public sealed partial class MainWindow : Window
         Add(VirtualKey.I, VirtualKeyModifiers.Control, () => Workspace.Selected.InsertCommand);
         Add(VirtualKey.E, VirtualKeyModifiers.Control, () => Workspace.Selected.ExtractCommand);
         Add(VirtualKey.D, VirtualKeyModifiers.Control, () => Workspace.Selected.EditPropertiesCommand);
+        Add(VirtualKey.P, VirtualKeyModifiers.Control, () => Workspace.Selected.PrintCommand);
         Add((VirtualKey)0xBB, VirtualKeyModifiers.Control, () => Workspace.Selected.ZoomInCommand); // « = / + » du clavier principal
         Add(VirtualKey.Add, VirtualKeyModifiers.Control, () => Workspace.Selected.ZoomInCommand);
         Add((VirtualKey)0xBD, VirtualKeyModifiers.Control, () => Workspace.Selected.ZoomOutCommand); // « - » du clavier principal

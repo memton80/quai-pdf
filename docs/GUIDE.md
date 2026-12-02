@@ -86,6 +86,7 @@ La vignette de la page affichée est sélectionnée (barre de couleur à sa gauc
 | Exporter une page en image | **Plus**, **Exporter la page en image…** : un PNG net à l'impression (150 points par pouce) |
 | Propriétés (titre, auteur…) | `Ctrl+D` |
 | Annuler / rétablir | `Ctrl+Z` / `Ctrl+Y` (30 étapes) |
+| Imprimer | `Ctrl+P`, ou **Plus**, **Imprimer…** : imprimante, pages (toutes, page actuelle, plages) et copies dans la boîte d'impression de Windows ; chaque page est ajustée à la feuille et tournée si besoin |
 | Enregistrer / enregistrer sous | `Ctrl+S` / `Ctrl+Maj+S`, ou le bouton **Enregistrer** et sa flèche (sur un document en lecture seule, **Enregistrer** en fait une copie) |
 | Fermer l'onglet | `Ctrl+W` |
 
@@ -155,4 +156,4 @@ Certains documents s'affichent sans pouvoir être modifiés (un bandeau l'indiqu
 
 ## Limites actuelles
 
-Quai PDF est un lecteur / éditeur **de base**. Pas encore de reconnaissance du texte des pages scannées, d'autres annotations que les zones de texte et le surlignage (dessin, notes…), de saisie dans les formulaires, de signature, d'impression ni de modification du texte des pages.
+Quai PDF est un lecteur / éditeur **de base**. Pas encore de reconnaissance du texte des pages scannées, d'autres annotations que les zones de texte et le surlignage (dessin, notes…), de saisie dans les formulaires, de signature ni de modification du texte des pages.
