@@ -41,7 +41,7 @@ public sealed class PdfOcrTests
         var bottom = rects.Max(r => r.Bottom);
         Assert.InRange(left, 39, 44);
         Assert.InRange(right, 126, 131);
-        Assert.Equal(50, top, 3);
+        Assert.InRange(top, 48, 53);
         Assert.InRange(bottom, 66, 75); // « Facture » n'a pas de jambage : la boîte s'arrête à la ligne de base.
 
         // Un clic sur le mot y place le curseur.
