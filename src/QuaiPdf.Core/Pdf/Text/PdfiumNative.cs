@@ -292,6 +292,19 @@ internal static class PdfiumNative
     /// <summary>Rendu pour l'impression (<c>FPDF_PRINTING</c>) : annotations « à imprimer » seulement, comme Acrobat.</summary>
     public const int RenderPrinting = 0x800;
 
+    /// <summary>Aplatir pour l'impression (<c>FLAT_PRINT</c>) : annotations et champs « à imprimer » versés dans la page.</summary>
+    public const int FlattenPrint = 1;
+
+    /// <summary>Résultat de <c>FPDFPage_Flatten</c> : échec (<c>FLATTEN_FAIL</c>).</summary>
+    public const int FlattenFail = 0;
+
+    /// <summary>
+    /// Verse les annotations et les champs de formulaire de la page dans son contenu (comme Chrome avant d'imprimer : le
+    /// rendu sans module de formulaire ne dessine pas les champs). La page est à recharger ensuite.
+    /// </summary>
+    [DllImport(Library)]
+    public static extern int FPDFPage_Flatten(IntPtr page, int flag);
+
     /// <summary>Dessin sur un contexte GDI (imprimante) : Windows seulement.</summary>
     [DllImport(Library)]
     public static extern void FPDF_RenderPage(IntPtr deviceContext, IntPtr page, int startX, int startY, int sizeX, int sizeY, int rotate, int flags);

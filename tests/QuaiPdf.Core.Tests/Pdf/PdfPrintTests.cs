@@ -66,6 +66,35 @@ public sealed class PdfPrintTests : IDisposable
     }
 
     [Fact]
+    public void Printer_PrintsFormFieldsAndAnnotations()
+    {
+        var filled = PdfForms.SetValue(PdfForms.SetValue(FormPdf.Create(), "nom", "Élise Martin"), "accord", "Oui");
+        var fields = PdfForms.Read(filled);
+        var highlighted = PdfHighlights.Add(filled, [new PdfHighlightSpan(0, [new QuaiPdf.Core.Pdf.Text.PdfRect(300, 60, 60, 20)])], new PdfColor(0, 0, 0));
+
+        using var printer = PdfiumPrinter.Open(highlighted, null);
+        var (pixels, width, _) = printer.RenderGray(0);
+
+        Assert.True(Ink(pixels, width, fields[0].Area!.Value) > 30, "valeur du champ texte absente de l'impression");
+        Assert.True(Ink(pixels, width, fields[2].Area!.Value) > 20, "case cochée absente de l'impression");
+        Assert.True(Ink(pixels, width, new QuaiPdf.Core.Pdf.Text.PdfRect(300, 60, 60, 20)) > 100, "surlignage absent de l'impression");
+    }
+
+    private static int Ink(byte[] pixels, int width, QuaiPdf.Core.Pdf.Text.PdfRect area)
+    {
+        var ink = 0;
+        for (var y = (int)area.Y + 2; y < (int)area.Bottom - 2; y++)
+        {
+            for (var x = (int)area.X + 2; x < (int)area.Right - 2; x++)
+            {
+                ink += pixels[(y * width) + x] < 160 ? 1 : 0;
+            }
+        }
+
+        return ink;
+    }
+
+    [Fact]
     public async Task PrintCommand_SendsShownContentAndCurrentPage()
     {
         var printer = new FakePrinter();

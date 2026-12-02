@@ -4,9 +4,9 @@ using static QuaiPdf.Core.Pdf.Text.PdfiumNative;
 namespace QuaiPdf.Core.Pdf;
 
 /// <summary>
-/// Document chargé dans PDFium pour l'impression : chaque page est dessinée directement sur l'imprimante (contexte
-/// GDI de Windows, en vectoriel, comme Chrome), annotations comprises (apparences des champs de formulaire aussi :
-/// aucun module de formulaire n'est chargé ici). Windows seulement.
+/// Document chargé dans PDFium pour l'impression (une copie à part : il est modifié) : chaque page est aplatie (ses
+/// annotations et champs de formulaire « à imprimer » versés dans son contenu, comme le fait Chrome), puis dessinée
+/// directement sur l'imprimante (contexte GDI de Windows, en vectoriel). Windows seulement pour l'imprimante.
 /// </summary>
 public sealed class PdfiumPrinter : IDisposable
 {
@@ -65,26 +65,90 @@ public sealed class PdfiumPrinter : IDisposable
     /// <summary>Dessine une page sur un contexte d'imprimante, à cette place (unités de l'imprimante).</summary>
     public void PrintPage(int index, IntPtr deviceContext, PdfPrintPlacement placement)
     {
-        ArgumentOutOfRangeException.ThrowIfNegative(index);
-        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(index, Pages.Count);
         lock (Gate)
         {
-            ObjectDisposedException.ThrowIf(_document == IntPtr.Zero, this);
-            var page = FPDF_LoadPage(_document, index);
-            if (page == IntPtr.Zero)
-            {
-                throw new PdfFileException(PdfProblem.Unreadable, $"Page {index + 1} illisible.");
-            }
-
+            var page = LoadFlattened(index);
             try
             {
-                FPDF_RenderPage(deviceContext, page, placement.X, placement.Y, placement.Width, placement.Height, placement.Rotate, RenderAnnotations | RenderPrinting);
+                FPDF_RenderPage(deviceContext, page, placement.X, placement.Y, placement.Width, placement.Height, placement.Rotate, RenderPrinting);
             }
             finally
             {
                 FPDF_ClosePage(page);
             }
         }
+    }
+
+    /// <summary>
+    /// La page telle qu'elle s'imprime, en niveaux de gris (0 = noir), à la taille affichée en pixels à 100 % : sert aux
+    /// tests à vérifier ce qui part vraiment à l'imprimante (champs de formulaire compris).
+    /// </summary>
+    internal (byte[] Pixels, int Width, int Height) RenderGray(int index)
+    {
+        lock (Gate)
+        {
+            var page = LoadFlattened(index);
+            try
+            {
+                var width = Math.Max(1, (int)Math.Round(Pages[index].Width));
+                var height = Math.Max(1, (int)Math.Round(Pages[index].Height));
+                var bitmap = FPDFBitmap_Create(width, height, 0);
+                try
+                {
+                    FPDFBitmap_FillRect(bitmap, 0, 0, width, height, 0xFFFFFFFF);
+                    FPDF_RenderPageBitmap(bitmap, page, 0, 0, width, height, 0, RenderPrinting);
+                    var stride = FPDFBitmap_GetStride(bitmap);
+                    var buffer = FPDFBitmap_GetBuffer(bitmap);
+                    var gray = new byte[width * height];
+                    var row = new byte[stride];
+                    for (var y = 0; y < height; y++)
+                    {
+                        Marshal.Copy(buffer + (y * stride), row, 0, stride);
+                        for (var x = 0; x < width; x++)
+                        {
+                            gray[(y * width) + x] = (byte)(((row[(x * 4) + 2] * 299) + (row[(x * 4) + 1] * 587) + (row[x * 4] * 114)) / 1000);
+                        }
+                    }
+
+                    return (gray, width, height);
+                }
+                finally
+                {
+                    FPDFBitmap_Destroy(bitmap);
+                }
+            }
+            finally
+            {
+                FPDF_ClosePage(page);
+            }
+        }
+    }
+
+    /// <summary>
+    /// Page chargée puis aplatie pour l'impression (comme Chrome) : annotations et champs de formulaire « à imprimer »
+    /// sont versés dans son contenu, que le rendu sur l'imprimante dessine alors. Sous <see cref="PdfiumNative.Gate"/>.
+    /// </summary>
+    private IntPtr LoadFlattened(int index)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(index);
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(index, Pages.Count);
+        ObjectDisposedException.ThrowIf(_document == IntPtr.Zero, this);
+        var page = FPDF_LoadPage(_document, index);
+        if (page == IntPtr.Zero)
+        {
+            throw new PdfFileException(PdfProblem.Unreadable, $"Page {index + 1} illisible.");
+        }
+
+        if (FPDFPage_Flatten(page, FlattenPrint) == FlattenFail)
+        {
+            // Rien de perdu : la page s'imprime sans ses champs, comme avant l'aplatissement.
+            return page;
+        }
+
+        // Aplatie : la page est rechargée pour que son nouveau contenu soit lu.
+        FPDF_ClosePage(page);
+        page = FPDF_LoadPage(_document, index);
+        return page != IntPtr.Zero ? page : throw new PdfFileException(PdfProblem.Unreadable, $"Page {index + 1} illisible.");
     }
 
     public unsafe void Dispose()
