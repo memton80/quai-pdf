@@ -73,8 +73,8 @@ La vignette de la page affichée est sélectionnée (barre de couleur à sa gauc
 | Pivoter à droite / à gauche | `Ctrl+R` / `Ctrl+Maj+R` |
 | Changer l'ordre | faites glisser les vignettes, ou **Monter** / **Descendre** |
 | Supprimer | `Suppr` dans les vignettes, ou **Supprimer** (une page au moins doit rester) ; les signets et les liens qui menaient à une page supprimée disparaissent avec elle |
-| Insérer les pages d'autres PDF | `Ctrl+I` : elles arrivent après la page en cours |
-| Extraire des pages dans un nouveau PDF | `Ctrl+E` |
+| Insérer les pages d'autres PDF | `Ctrl+I` : elles arrivent après la page en cours, avec leurs signets |
+| Extraire des pages dans un nouveau PDF | `Ctrl+E` (les signets de ces pages suivent) |
 | Propriétés (titre, auteur…) | `Ctrl+D` |
 | Annuler / rétablir | `Ctrl+Z` / `Ctrl+Y` (30 étapes) |
 | Enregistrer / enregistrer sous | `Ctrl+S` / `Ctrl+Maj+S`, ou le bouton **Enregistrer** et sa flèche (sur un document en lecture seule, **Enregistrer** en fait une copie) |

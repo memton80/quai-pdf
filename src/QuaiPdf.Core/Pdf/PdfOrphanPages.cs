@@ -1,5 +1,6 @@
 using PdfSharp.Pdf;
 using PdfSharp.Pdf.Advanced;
+using static QuaiPdf.Core.Pdf.PdfObjects;
 
 namespace QuaiPdf.Core.Pdf;
 
@@ -17,10 +18,6 @@ namespace QuaiPdf.Core.Pdf;
 /// </remarks>
 internal static class PdfOrphanPages
 {
-    // Un plan, un arbre de noms ou de champs abîmé ou malveillant peut boucler ou être immense.
-    private const int MaxItems = 100_000;
-    private const int MaxDepth = 64;
-
     /// <summary>
     /// Détache les pages orphelines ; retourne leur nombre (0 : le document n'est pas modifié). Avec
     /// <paramref name="imported"/> (pages venues d'un autre PDF), une copie cachée d'une page importée elle aussi est
@@ -58,7 +55,7 @@ internal static class PdfOrphanPages
             }
         }
 
-        var names = new NamedDestinations(catalog);
+        var names = new PdfDestinations(catalog);
         bool TargetsOrphan(PdfItem? destination) =>
             names.Page(destination) is { } page && orphanPages.Contains(page);
 
@@ -234,7 +231,7 @@ internal static class PdfOrphanPages
             return;
         }
 
-        Link(root, children);
+        PdfOutlines.Link(root, children);
 
         // Signets gardés, sous-signets compris, une fois leur parent retiré.
         List<PdfDictionary> Keep(PdfDictionary parent, int depth)
@@ -246,7 +243,7 @@ internal static class PdfOrphanPages
                  item = item.Elements.GetDictionary("/Next"))
             {
                 var grandChildren = Keep(item, depth + 1);
-                var destination = item.Elements["/Dest"] ?? ActionDestination(item.Elements["/A"]);
+                var destination = DestinationOf(item);
                 if (destination is not null && targetsOrphan(destination))
                 {
                     removed = true;
@@ -256,7 +253,7 @@ internal static class PdfOrphanPages
                 {
                     if (removed)
                     {
-                        Link(item, grandChildren);
+                        PdfOutlines.Link(item, grandChildren);
                     }
 
                     kept.Add(item);
@@ -264,51 +261,6 @@ internal static class PdfOrphanPages
             }
 
             return kept;
-        }
-    }
-
-    /// <summary>Rattache <paramref name="children"/> à <paramref name="parent"/> (premier, dernier, voisins, compte).</summary>
-    private static void Link(PdfDictionary parent, List<PdfDictionary> children)
-    {
-        if (children.Any(c => c.Reference is null) || parent.Reference is null)
-        {
-            // Signets écrits directement (hors norme) : laissés tels quels, leurs mentions de pages orphelines seront coupées.
-            return;
-        }
-
-        if (children.Count == 0)
-        {
-            parent.Elements.Remove("/First");
-            parent.Elements.Remove("/Last");
-            parent.Elements.Remove("/Count");
-            return;
-        }
-
-        parent.Elements["/First"] = children[0].Reference;
-        parent.Elements["/Last"] = children[^1].Reference;
-        for (var i = 0; i < children.Count; i++)
-        {
-            var child = children[i];
-            child.Elements["/Parent"] = parent.Reference;
-            SetOrRemove(child, "/Prev", i > 0 ? children[i - 1].Reference : null);
-            SetOrRemove(child, "/Next", i < children.Count - 1 ? children[i + 1].Reference : null);
-        }
-
-        // Compte (ISO 32000-1, 12.3.3) : descendants visibles, négatif si l'entrée est refermée ; la racine est ouverte.
-        var visible = children.Sum(c => 1 + Math.Max(0, c.Elements.GetInteger("/Count")));
-        var closed = parent.Elements.GetName("/Type") != "/Outlines" && parent.Elements.GetInteger("/Count") < 0;
-        parent.Elements["/Count"] = new PdfInteger(closed ? -visible : visible);
-
-        static void SetOrRemove(PdfDictionary item, string key, PdfReference? value)
-        {
-            if (value is null)
-            {
-                item.Elements.Remove(key);
-            }
-            else
-            {
-                item.Elements[key] = value;
-            }
         }
     }
 
@@ -326,7 +278,7 @@ internal static class PdfOrphanPages
         {
             if (Resolve(annotations.Elements[i]) is PdfDictionary annotation
                 && annotation.Elements.GetName("/Subtype") == "/Link"
-                && (annotation.Elements["/Dest"] ?? ActionDestination(annotation.Elements["/A"])) is { } destination
+                && DestinationOf(annotation) is { } destination
                 && targetsOrphan(destination))
             {
                 annotations.Elements.RemoveAt(i);
@@ -334,15 +286,6 @@ internal static class PdfOrphanPages
             }
         }
     }
-
-    /// <summary>Destination d'une action « aller à » (dictionnaire <c>/S /GoTo</c>), ou <c>null</c>.</summary>
-    private static PdfItem? ActionDestination(PdfItem? action) =>
-        Resolve(action) switch
-        {
-            PdfDictionary dictionary when dictionary.Elements.GetName("/S") == "/GoTo" => dictionary.Elements["/D"],
-            PdfArray array => array,
-            _ => null,
-        };
 
     // ----- Formulaire -----
 
@@ -378,146 +321,6 @@ internal static class PdfOrphanPages
             }
 
             return hadItems && list.Elements.Count == 0;
-        }
-    }
-
-    // ----- Outils -----
-
-    private static bool IsPage(PdfObject value) =>
-        value is PdfDictionary dictionary && dictionary.Elements.GetName("/Type") == "/Page";
-
-    private static PdfObject? Resolve(PdfItem? item) => item switch
-    {
-        PdfReference reference => reference.Value,
-        PdfObject value => value,
-        _ => null,
-    };
-
-    private static IEnumerable<PdfItem> Items(PdfItem? item) =>
-        Resolve(item) is PdfArray array ? array.Elements : [];
-
-    /// <summary>
-    /// Destinations nommées du document (dictionnaire <c>/Dests</c> du catalogue, arbre de noms <c>/Names /Dests</c>) :
-    /// page désignée par une destination, retrait de celles qui visent une page orpheline.
-    /// </summary>
-    private sealed class NamedDestinations
-    {
-        private readonly PdfDictionary? _dests;
-        private readonly PdfDictionary? _tree;
-        private Dictionary<string, PdfItem>? _treeEntries;
-
-        public NamedDestinations(PdfDictionary catalog)
-        {
-            _dests = catalog.Elements.GetDictionary("/Dests");
-            _tree = catalog.Elements.GetDictionary("/Names")?.Elements.GetDictionary("/Dests");
-        }
-
-        /// <summary>Page visée par une destination (tableau, nom ou chaîne), ou <c>null</c>.</summary>
-        public PdfDictionary? Page(PdfItem? destination)
-        {
-            var value = Resolve(destination) ?? destination switch
-            {
-                PdfName name => Resolve(_dests?.Elements[name.Value]),
-                PdfString text => Lookup(text.Value),
-                _ => null,
-            };
-
-            // Une destination nommée peut être un dictionnaire dont /D est le tableau.
-            if (value is PdfDictionary entry && !IsPage(entry))
-            {
-                value = Resolve(entry.Elements["/D"]);
-            }
-
-            return value is PdfArray { Elements.Count: > 0 } target && Resolve(target.Elements[0]) is PdfDictionary page && IsPage(page)
-                ? page
-                : null;
-        }
-
-        /// <summary>Retire les destinations nommées qui visent une page orpheline.</summary>
-        public void Prune(Func<PdfItem?, bool> targetsOrphan)
-        {
-            if (_dests is not null)
-            {
-                foreach (var key in _dests.Elements.Keys.ToList())
-                {
-                    if (targetsOrphan(_dests.Elements[key]))
-                    {
-                        _dests.Elements.Remove(key);
-                    }
-                }
-            }
-
-            var count = 0;
-            if (_tree is not null)
-            {
-                PruneNode(_tree, 0);
-            }
-
-            void PruneNode(PdfDictionary node, int depth)
-            {
-                if (depth >= MaxDepth || count++ >= MaxItems)
-                {
-                    return;
-                }
-
-                if (node.Elements.GetArray("/Names") is { } pairs)
-                {
-                    for (var i = (pairs.Elements.Count & ~1) - 2; i >= 0; i -= 2)
-                    {
-                        if (targetsOrphan(pairs.Elements[i + 1]))
-                        {
-                            pairs.Elements.RemoveAt(i + 1);
-                            pairs.Elements.RemoveAt(i);
-                        }
-                    }
-                }
-
-                foreach (var kid in Items(node.Elements["/Kids"]).Select(Resolve).OfType<PdfDictionary>())
-                {
-                    PruneNode(kid, depth + 1);
-                }
-            }
-        }
-
-        private PdfObject? Lookup(string name)
-        {
-            if (_tree is null)
-            {
-                return null;
-            }
-
-            if (_treeEntries is null)
-            {
-                _treeEntries = [];
-                var count = 0;
-                Collect(_tree, 0);
-
-                void Collect(PdfDictionary node, int depth)
-                {
-                    if (depth >= MaxDepth || count++ >= MaxItems)
-                    {
-                        return;
-                    }
-
-                    if (node.Elements.GetArray("/Names") is { } pairs)
-                    {
-                        for (var i = 0; i + 1 < pairs.Elements.Count; i += 2)
-                        {
-                            if (pairs.Elements[i] is PdfString key)
-                            {
-                                _treeEntries.TryAdd(key.Value, pairs.Elements[i + 1]);
-                            }
-                        }
-                    }
-
-                    foreach (var kid in Items(node.Elements["/Kids"]).Select(Resolve).OfType<PdfDictionary>())
-                    {
-                        Collect(kid, depth + 1);
-                    }
-                }
-            }
-
-            return _treeEntries.TryGetValue(name, out var value) ? Resolve(value) : null;
         }
     }
 }

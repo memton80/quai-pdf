@@ -157,22 +157,30 @@ public static class PdfOperations
         return order;
     }
 
-    /// <summary>Insère toutes les pages de <paramref name="sources"/> (dans l'ordre) à partir de la position <paramref name="index"/>.</summary>
+    /// <summary>
+    /// Insère toutes les pages de <paramref name="sources"/> (dans l'ordre) à partir de la position
+    /// <paramref name="index"/>, avec leurs signets, placés dans le plan à la hauteur des pages insérées.
+    /// </summary>
     public static byte[] Insert(byte[] content, int index, IEnumerable<byte[]> sources)
     {
         ArgumentNullException.ThrowIfNull(sources);
         var imports = sources.Select(source => Open(source, PdfDocumentOpenMode.Import)).ToList();
         try
         {
+            var outlines = imports.Select(PdfOutlines.Read).ToList();
             return Transform(content, imported: true, change: document =>
             {
                 var position = Math.Clamp(index, 0, document.PageCount);
-                foreach (var import in imports)
+                var outlineAt = PdfOutlines.TopLevelIndexFor(document, position);
+                for (var i = 0; i < imports.Count; i++)
                 {
-                    foreach (var page in import.Pages)
+                    var start = position;
+                    foreach (var page in imports[i].Pages)
                     {
                         document.Pages.Insert(position++, page);
                     }
+
+                    outlineAt += PdfOutlines.Add(document, outlines[i], p => document.Pages[start + p], outlineAt);
                 }
             });
         }
@@ -185,7 +193,7 @@ public static class PdfOperations
         }
     }
 
-    /// <summary>Nouveau document fait des pages indiquées, dans l'ordre donné.</summary>
+    /// <summary>Nouveau document fait des pages indiquées, dans l'ordre donné, avec les signets qui les visent.</summary>
     public static byte[] Extract(byte[] content, IEnumerable<int> pages)
     {
         ArgumentNullException.ThrowIfNull(pages);
@@ -203,6 +211,8 @@ public static class PdfOperations
             result.AddPage(source.Pages[index]);
         }
 
+        var positions = indices.Select((page, position) => (page, position)).ToDictionary(p => p.page, p => p.position);
+        PdfOutlines.Add(result, PdfOutlines.Read(source), p => positions.TryGetValue(p, out var position) ? result.Pages[position] : null);
         CopyMetadata(source, result);
         return Save(result, imported: true);
     }
