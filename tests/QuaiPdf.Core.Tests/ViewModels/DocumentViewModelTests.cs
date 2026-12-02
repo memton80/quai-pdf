@@ -54,6 +54,20 @@ public sealed class DocumentViewModelTests : IDisposable
     }
 
     [Fact]
+    public async Task FitWidth_InTwoPages_FitsBothPagesSideBySide()
+    {
+        await _document.OpenFileAsync(Write("a.pdf", SamplePdf.Create(2)));
+        var both = _document.Pages[0].Size.Width + _document.Pages[1].Size.Width;
+        _document.ViewportWidth = 48 + 16 + both;
+
+        _document.IsTwoPages = true;
+        _document.FitWidthCommand.Execute(null);
+
+        Assert.Equal(2, _document.PagesPerRow);
+        Assert.Equal(1, _document.Zoom, 3);
+    }
+
+    [Fact]
     public async Task FitPage_FitsVisiblePageInBothDirections()
     {
         await _document.OpenFileAsync(Write("a.pdf", SamplePdf.Create(3)));

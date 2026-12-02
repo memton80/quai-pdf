@@ -177,6 +177,7 @@ internal static class SmokeTest
             await TextAsync(window, document, services.GetRequiredService<DialogService>(), hwnd, directory, report);
             await FollowVisiblePageAsync(window, document, hwnd, directory, report);
             await PanelsAsync(window, document, hwnd, directory, report);
+            await TwoPagesAsync(window, document, hwnd, directory, report);
             await TextBoxesAsync(window, document, hwnd, directory, report);
             await HighlightsAsync(window, document, hwnd, directory, report);
 
@@ -527,6 +528,28 @@ internal static class SmokeTest
         document.GoToPage(1);
         await WaitForAsync(() => view.ShownPageNumber == 1, "retour à la page 1");
         report.Add($"Volets : plan ({view.OutlineItemCount} entrées), recherche ({document.SearchResults.Count} résultats), propriétés ({document.Properties.Count} lignes)");
+    }
+
+    /// <summary>
+    /// Deux pages côte à côte : les pages 1 et 2 sont sur la même rangée (même hauteur à l'écran, l'une à droite de
+    /// l'autre), la page visible reste la première de la rangée ; retour à une page par rangée.
+    /// </summary>
+    private static async Task TwoPagesAsync(MainWindow window, DocumentViewModel document, IntPtr hwnd, string directory, List<string> report)
+    {
+        var view = window.View;
+        document.IsTwoPages = true;
+        await WaitForAsync(() => view.RenderedPageCount >= 2, "pages dessinées en mode deux pages");
+        await Task.Delay(800);
+        var (first, second) = (view.PagePosition(0), view.PagePosition(1));
+        Check(first is { } a && second is { } b && Math.Abs(a.Y - b.Y) < 1 && b.X > a.X, $"pages 1 et 2 côte à côte ({first}, {second})");
+        Check(view.ShownPageNumber == 1, $"page visible en mode deux pages : {view.ShownPageNumber}");
+        await CaptureAsync(hwnd, directory, "2g-deux-pages.png", report);
+
+        document.IsTwoPages = false;
+        await WaitForAsync(() => view.PagePosition(1) is { } p && view.PagePosition(0) is { } q && p.Y > q.Y, "retour à une page par rangée");
+        document.GoToPage(1);
+        await WaitForAsync(() => view.ShownPageNumber == 1, "retour à la page 1");
+        report.Add("Deux pages côte à côte : OK");
     }
 
     /// <summary>

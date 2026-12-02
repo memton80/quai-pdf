@@ -779,7 +779,7 @@
                         PointerPressed="OnPagesPointerPressed"
                         PointerReleased="OnPagesPointerReleased">
                         <ItemsRepeater.Layout>
-                            <StackLayout Spacing="{StaticResource PageSpacing}" />
+                            <StackLayout x:Name="SinglePageLayout" Spacing="{StaticResource PageSpacing}" />
                         </ItemsRepeater.Layout>
                         <ItemsRepeater.ItemTemplate>
                             <DataTemplate x:DataType="vm:PageItemViewModel">
@@ -928,6 +928,7 @@
                         <MenuFlyout Placement="TopEdgeAlignedRight">
                             <MenuFlyoutItem Command="{x:Bind ViewModel.FitWidthCommand}" Text="{l:Str Key=Zoom_FitWidth}" />
                             <MenuFlyoutItem Command="{x:Bind ViewModel.FitPageCommand}" Text="{l:Str Key=Zoom_FitPage}" />
+                            <ToggleMenuFlyoutItem IsChecked="{x:Bind ViewModel.IsTwoPages, Mode=TwoWay}" Text="{l:Str Key=Zoom_TwoPages}" />
                             <MenuFlyoutItem Command="{x:Bind ViewModel.ActualSizeCommand}" Text="{l:Str Key=Zoom_ActualSize}" />
                             <MenuFlyoutItem
                                 Click="OnFullScreenClick"

@@ -32,6 +32,9 @@ public sealed partial class DocumentViewModel : ObservableObject, IDisposable
     // Zoom maximal choisi automatiquement à l'ouverture (« ajuster à la largeur » sur un grand écran).
     private const double MaxOpeningZoom = 1.5;
 
+    /// <summary>Espace entre deux pages (PageSpacing dans l'application).</summary>
+    public const double PageSpacing = 16;
+
     // Marges autour des pages dans la zone de lecture, en largeur comme en hauteur (ReaderPadding dans l'application).
     private const double ViewportMargin = 48;
 
@@ -197,6 +200,14 @@ public sealed partial class DocumentViewModel : ObservableObject, IDisposable
             }
         }
     }
+
+    /// <summary>Deux pages côte à côte, comme un livre ouvert (menu du zoom).</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(PagesPerRow))]
+    public partial bool IsTwoPages { get; set; }
+
+    /// <summary>Pages par rangée dans la zone de lecture.</summary>
+    public int PagesPerRow => IsTwoPages ? 2 : 1;
 
     /// <summary>Hauteur de la zone de lecture (renseignée par la vue) : sert à « Page entière ».</summary>
     public double ViewportHeight { get; set; }
@@ -946,8 +957,11 @@ public sealed partial class DocumentViewModel : ObservableObject, IDisposable
             return null;
         }
 
-        var widest = Pages.Max(p => p.Size.Width);
-        return widest > 0 ? Math.Clamp((ViewportWidth - ViewportMargin) / widest, MinZoom, MaxZoom) : null;
+        // Deux pages côte à côte : la rangée la plus large tient dans la zone de lecture.
+        var widest = Enumerable.Range(0, (Pages.Count + PagesPerRow - 1) / PagesPerRow)
+            .Max(row => Pages.Skip(row * PagesPerRow).Take(PagesPerRow).Sum(p => p.Size.Width));
+        var spacing = (Math.Min(PagesPerRow, Pages.Count) - 1) * PageSpacing;
+        return widest > 0 ? Math.Clamp((ViewportWidth - ViewportMargin - spacing) / widest, MinZoom, MaxZoom) : null;
     }
 
     private double? FitPageZoom()

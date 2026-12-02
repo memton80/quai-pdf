@@ -882,4 +882,7 @@
   <data name="Picker_Image" xml:space="preserve">
     <value>Image</value>
   </data>
+  <data name="Zoom_TwoPages" xml:space="preserve">
+    <value>Deux pages côte à côte</value>
+  </data>
 </root>

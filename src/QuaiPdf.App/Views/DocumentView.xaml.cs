@@ -71,6 +71,9 @@ public sealed partial class DocumentView : UserControl
     // Dernière recherche lancée : Entrée de nouveau sur le même texte passe au résultat suivant.
     private string? _lastSearch;
 
+    // Zoom avant le passage à deux pages côte à côte, rendu au retour à une page.
+    private double? _zoomBeforeTwoPages;
+
     // Zones de texte : déplacement en cours, zone survolée, éditeur ouvert. Image : cadre en cours de tracé.
     private ImageFrame? _imageFrame;
     private TextBoxDrag? _drag;
@@ -177,6 +180,12 @@ public sealed partial class DocumentView : UserControl
     internal IReadOnlyList<int> SelectedThumbnails =>
         [.. Thumbnails.SelectedRanges.SelectMany(range => Enumerable.Range(range.FirstIndex, (int)range.Length)).Order()];
 
+    /// <summary>Coin haut gauche d'une page à l'écran, si elle a un élément (test de fumée).</summary>
+    internal Windows.Foundation.Point? PagePosition(int index) =>
+        _realized.FirstOrDefault(p => p.Value == index).Key is { } element
+            ? element.TransformToVisual(Scroller).TransformPoint(default)
+            : null;
+
     /// <summary>Fait défiler la lecture tout en bas, comme l'utilisateur (test de fumée).</summary>
     internal void ScrollReaderToEnd() => Scroller.ChangeView(null, Scroller.ScrollableHeight, null, disableAnimation: true);
 
@@ -190,7 +199,33 @@ public sealed partial class DocumentView : UserControl
             case nameof(DocumentViewModel.CurrentSearchResult):
                 SyncSearchResult();
                 break;
+            case nameof(DocumentViewModel.IsTwoPages):
+                ShowTwoPages();
+                break;
         }
+    }
+
+    /// <summary>
+    /// Une page par rangée, ou deux côte à côte : la disposition des pages change, la page en cours reste à l'écran et le
+    /// zoom s'ajuste à la nouvelle largeur.
+    /// </summary>
+    private void ShowTwoPages()
+    {
+        var anchor = ViewModel.CurrentPageNumber - 1;
+        PagesRepeater.Layout = ViewModel.IsTwoPages ? new SpreadLayout { Columns = 2, Spacing = PageSpacing } : SinglePageLayout;
+        if (ViewModel.IsTwoPages)
+        {
+            _zoomBeforeTwoPages = ViewModel.Zoom;
+            ViewModel.FitWidthCommand.Execute(null);
+        }
+        else if (_zoomBeforeTwoPages is { } zoom)
+        {
+            // Retour à une page : le zoom d'avant.
+            ViewModel.Zoom = zoom;
+            _zoomBeforeTwoPages = null;
+        }
+
+        DispatcherQueue.TryEnqueue(DispatcherQueuePriority.Low, () => ScrollToPage(anchor));
     }
 
     private void OnSettingsPropertyChanged(object? sender, PropertyChangedEventArgs e)
@@ -309,14 +344,14 @@ public sealed partial class DocumentView : UserControl
         }
         else
         {
+            // Deux pages côte à côte : la première de la rangée (la plus petite) est la page visible.
             var probe = Scroller.ViewportHeight / 4;
             foreach (var (element, index) in _realized)
             {
                 var top = element.TransformToVisual(Scroller).TransformPoint(default).Y;
-                if (top <= probe && top + element.ActualHeight + PageSpacing > probe)
+                if (top <= probe && top + element.ActualHeight + PageSpacing > probe && (visible is null || index < visible))
                 {
                     visible = index;
-                    break;
                 }
             }
         }
