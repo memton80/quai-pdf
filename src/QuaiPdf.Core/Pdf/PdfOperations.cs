@@ -293,7 +293,7 @@ public static class PdfOperations
     }
 
     /// <summary>Ouvre un contenu sans jamais fournir de mot de passe : un fichier protégé lève <see cref="PdfProblem.Protected"/>.</summary>
-    private static PdfDocument Open(byte[] content, PdfDocumentOpenMode mode)
+    internal static PdfDocument Open(byte[] content, PdfDocumentOpenMode mode)
     {
         ArgumentNullException.ThrowIfNull(content);
         var passwordRequested = false;
