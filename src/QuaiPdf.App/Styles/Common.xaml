@@ -634,6 +634,12 @@
     </Style>
 
     <!-- Accueil : défile si la fenêtre est trop basse pour la liste des documents récents. -->
+    <!-- Lien de la barre d'état (« Annuler » pendant la reconnaissance du texte). -->
+    <Style x:Key="StatusLinkButtonStyle" TargetType="HyperlinkButton">
+        <Setter Property="Padding" Value="6,0" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+
     <Style x:Key="HomeScrollerStyle" TargetType="ScrollViewer">
         <Setter Property="HorizontalScrollBarVisibility" Value="Disabled" />
         <Setter Property="VerticalScrollBarVisibility" Value="Auto" />

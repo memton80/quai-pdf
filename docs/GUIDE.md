@@ -55,7 +55,13 @@ Tapez un mot ou une expression dans le champ **Rechercher**, en haut à droite (
 | Résultat suivant | `F3`, ou `Entrée` de nouveau dans le champ |
 | Résultat précédent | `Maj+F3` |
 
-Une page scannée (une simple image) n'a pas de texte : la recherche ne la voit pas. Après une modification (pages pivotées, supprimées, déplacées…), la recherche est relancée d'elle-même.
+Une page scannée (une simple image) n'a pas de texte : la recherche ne la voit pas, tant que son texte n'a pas été reconnu (voir plus bas). Après une modification (pages pivotées, supprimées, déplacées…), la recherche est relancée d'elle-même.
+
+## Reconnaître le texte des pages scannées (OCR)
+
+**Plus**, **Reconnaître le texte des pages scannées (OCR)** : Windows lit le texte des pages qui n'en ont pas (toutes, ou les pages sélectionnées si vous en avez choisi plusieurs), puis Quai PDF l'ajoute aux pages en texte invisible, comme Acrobat. L'image de la page ne change pas, mais son texte se cherche, se sélectionne et se copie ensuite, ici comme dans tout autre lecteur. La barre d'état montre l'avancement (**Annuler** pour arrêter) ; `Ctrl+Z` retire le texte ajouté, et rien n'est écrit avant **Enregistrer**.
+
+La reconnaissance se fait sur votre ordinateur, sans connexion, dans les langues installées dans Windows (Paramètres, Heure et langue, Langue et région). Les caractères en dehors de l'alphabet latin occidental sont gardés comme « ? ».
 
 ## Sélectionner et copier du texte
 
@@ -68,7 +74,7 @@ Une page scannée (une simple image) n'a pas de texte : la recherche ne la voit 
 | Copier | `Ctrl+C`, ou clic droit, **Copier** |
 | Effacer la sélection | un clic ailleurs, ou `Échap` |
 
-Une page scannée (une simple image) n'a pas de texte à sélectionner. Si l'auteur du document a interdit la copie de son texte, Quai PDF le respecte et le dit.
+Une page scannée (une simple image) n'a pas de texte à sélectionner, tant que son texte n'a pas été reconnu (OCR). Si l'auteur du document a interdit la copie de son texte, Quai PDF le respecte et le dit.
 
 ## Modifier
 
@@ -170,4 +176,4 @@ Certains documents s'affichent sans pouvoir être modifiés (un bandeau l'indiqu
 
 ## Limites actuelles
 
-Quai PDF est un lecteur / éditeur **de base**. Pas encore de reconnaissance du texte des pages scannées, d'autres annotations que les zones de texte, le surlignage, le soulignement et le texte barré (dessin, tampons…), de saisie dans les formulaires, de signature ni de modification du texte des pages.
+Quai PDF est un lecteur / éditeur **de base**. Pas encore d'autres annotations que les zones de texte, le surlignage, le soulignement et le texte barré (dessin, tampons…), de saisie dans les formulaires, de signature ni de modification du texte des pages.

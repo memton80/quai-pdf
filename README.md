@@ -24,6 +24,7 @@
 - **Surligner, souligner, barrer.** Bouton **Surligner**, balayez le texte : il est surligné comme au marqueur, ou souligné, ou barré, dans la couleur choisie. Un clic sur une marque puis `Suppr` la retire.
 - **Annoter.** Bouton **Note** : un « post-it » sur la page, lisible dans Acrobat, Chrome, Edge et Firefox.
 - **Rechercher.** `Ctrl+F`, un mot, `Entrée` : toutes les occurrences, sans se soucier des majuscules ni des accents, et `F3` pour passer à la suivante.
+- **Lire les scans.** « Reconnaître le texte » : le texte des pages scannées devient cherchable et copiable, reconnu par Windows, sur votre ordinateur.
 - **Copier du texte.** Sélectionnez à la souris comme sur une page web (double-clic pour un mot, `Ctrl+A` pour tout), puis `Ctrl+C`.
 
 ![Un mot sélectionné à la souris, prêt à être copié](docs/images/texte.png)

@@ -127,6 +127,21 @@ internal static class SmokeTest
             Check(header.SequenceEqual(new byte[] { 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A }), "page exportée en PNG");
             report.Add($"Page exportée en PNG : {new FileInfo(png).Length} octets");
 
+            // Reconnaissance du texte (moteur OCR de Windows) sur l'image de la page 1, qui dit « Bonjour ».
+            var ocr = services.GetRequiredService<IOcrService>();
+            if (ocr.LanguageName is { } language)
+            {
+                var size = document.Pages[0].Size;
+                var scan = await rendered.RenderAsync(0, size.Width * 300 / 96) ?? throw new InvalidOperationException("Page 1 non dessinée.");
+                var words = await ocr.RecognizeAsync(scan, scan.Width / size.Width, CancellationToken.None);
+                Check(words.Any(w => w.Text.Contains("Bonjour", StringComparison.OrdinalIgnoreCase)), $"OCR ({language}) : « Bonjour » non reconnu ({string.Join(" ", words.Take(10).Select(w => w.Text))})");
+                report.Add($"OCR ({language}) : {words.Count} mots reconnus sur la page 1");
+            }
+            else
+            {
+                report.Add("OCR : aucune langue de reconnaissance installée sur cette machine, vérification sautée");
+            }
+
             // Impression : PDFium dessine les pages sur une imprimante (« Microsoft Print to PDF », vers un fichier).
             var printed = Path.Combine(directory, "impression.pdf");
             using (var printer = PdfiumPrinter.Open(File.ReadAllBytes(sample), null))

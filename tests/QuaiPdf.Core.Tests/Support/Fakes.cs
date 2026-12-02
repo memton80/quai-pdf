@@ -167,6 +167,28 @@ public sealed class FakePrinter : IPrintService
     }
 }
 
+public sealed class FakeOcr : IOcrService
+{
+    public string? LanguageName { get; set; } = "Français";
+
+    public int MaxImageDimension { get; set; } = 10000;
+
+    public List<(int Width, double Scale)> Calls { get; } = [];
+
+    /// <summary>Mots rendus à chaque appel (pixels à 100 %).</summary>
+    public IReadOnlyList<PdfOcrWord> Words { get; set; } = [new("Bonjour", new QuaiPdf.Core.Pdf.Text.PdfRect(20, 30, 60, 16))];
+
+    public Action? DuringRecognition { get; set; }
+
+    public Task<IReadOnlyList<PdfOcrWord>> RecognizeAsync(PdfPageImage image, double scale, CancellationToken cancellationToken)
+    {
+        Calls.Add((image.Width, scale));
+        DuringRecognition?.Invoke();
+        cancellationToken.ThrowIfCancellationRequested();
+        return Task.FromResult(Words);
+    }
+}
+
 public sealed class FakeImageWriter : IImageWriter
 {
     public List<(string Path, PdfPageImage Image, double Dpi)> Saved { get; } = [];

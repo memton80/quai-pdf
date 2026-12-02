@@ -45,6 +45,7 @@ public sealed partial class DocumentViewModel : ObservableObject, IDisposable
     private readonly IUriLauncher? _launcher;
     private readonly IImageWriter? _images;
     private readonly IPrintService? _printer;
+    private readonly IOcrService? _ocr;
     private readonly ILogger _logger;
     private readonly PdfHistory _history = new();
 
@@ -71,7 +72,8 @@ public sealed partial class DocumentViewModel : ObservableObject, IDisposable
         ILogger<DocumentViewModel>? logger = null,
         IUriLauncher? launcher = null,
         IImageWriter? images = null,
-        IPrintService? printer = null)
+        IPrintService? printer = null,
+        IOcrService? ocr = null)
     {
         _renderer = renderer;
         _dialogs = dialogs;
@@ -81,6 +83,7 @@ public sealed partial class DocumentViewModel : ObservableObject, IDisposable
         _launcher = launcher;
         _images = images;
         _printer = printer;
+        _ocr = ocr;
         _logger = logger ?? NullLogger<DocumentViewModel>.Instance;
         Zoom = 1;
         CurrentPageNumber = 1;
@@ -1008,6 +1011,7 @@ public sealed partial class DocumentViewModel : ObservableObject, IDisposable
         RefreshHighlightCommands();
         RefreshPageCommands();
         PrintCommand.NotifyCanExecuteChanged();
+        RecognizeTextCommand.NotifyCanExecuteChanged();
         RefreshTargetCommands();
     }
 }

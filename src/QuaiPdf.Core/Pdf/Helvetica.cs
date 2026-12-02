@@ -79,6 +79,32 @@ internal static class Helvetica
         return bytes;
     }
 
+    /// <summary>Chaîne littérale PDF du texte codé en WinAnsi : <c>(…)</c>, caractères spéciaux échappés.</summary>
+    public static void WriteLiteral(Stream stream, string text)
+    {
+        ArgumentNullException.ThrowIfNull(stream);
+        stream.WriteByte((byte)'(');
+        foreach (var code in EncodeText(text))
+        {
+            switch (code)
+            {
+                case (byte)'(' or (byte)')' or (byte)'\\':
+                    stream.WriteByte((byte)'\\');
+                    stream.WriteByte(code);
+                    break;
+                case < 0x20 or >= 0x7F:
+                    var octal = System.Text.Encoding.ASCII.GetBytes("\\" + Convert.ToString(code, 8).PadLeft(3, '0'));
+                    stream.Write(octal);
+                    break;
+                default:
+                    stream.WriteByte(code);
+                    break;
+            }
+        }
+
+        stream.WriteByte((byte)')');
+    }
+
     /// <summary>Largeur d'un texte, en points, à cette taille de police.</summary>
     public static double Width(string text, double fontSize) =>
         EncodeText(text).Sum(code => Widths[code]) * fontSize / 1000;

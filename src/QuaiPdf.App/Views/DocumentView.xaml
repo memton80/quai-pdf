@@ -294,6 +294,11 @@
                                         <FontIcon Glyph="&#xEB9F;" />
                                     </MenuFlyoutItem.Icon>
                                 </MenuFlyoutItem>
+                                <MenuFlyoutItem Command="{x:Bind ViewModel.RecognizeTextCommand}" Text="{l:Str Key=Toolbar_OcrMenu}">
+                                    <MenuFlyoutItem.Icon>
+                                        <FontIcon Glyph="&#xE8C1;" />
+                                    </MenuFlyoutItem.Icon>
+                                </MenuFlyoutItem>
                                 <MenuFlyoutSeparator />
                                 <MenuFlyoutItem Command="{x:Bind ViewModel.CopyTextCommand}" Text="{l:Str Key=Text_Copy}">
                                     <MenuFlyoutItem.Icon>
@@ -765,6 +770,16 @@
                     Style="{StaticResource StatusTextStyle}"
                     Text="{l:Str Key=Status_TextTool}"
                     Visibility="{x:Bind ui:UiHelpers.VisibleIf(ViewModel.IsTextToolActive), Mode=OneWay}" />
+                <Rectangle Style="{StaticResource StatusSeparatorStyle}" Visibility="{x:Bind ui:UiHelpers.VisibleIf(ViewModel.IsRecognizing), Mode=OneWay}" />
+                <TextBlock
+                    Style="{StaticResource StatusTextStyle}"
+                    Text="{x:Bind ViewModel.OcrProgress, Mode=OneWay}"
+                    Visibility="{x:Bind ui:UiHelpers.VisibleIf(ViewModel.IsRecognizing), Mode=OneWay}" />
+                <HyperlinkButton
+                    Command="{x:Bind ViewModel.CancelRecognitionCommand}"
+                    Content="{l:Str Key=Ocr_Cancel}"
+                    Style="{StaticResource StatusLinkButtonStyle}"
+                    Visibility="{x:Bind ui:UiHelpers.VisibleIf(ViewModel.IsRecognizing), Mode=OneWay}" />
                 <Rectangle Style="{StaticResource StatusSeparatorStyle}" Visibility="{x:Bind ui:UiHelpers.VisibleIf(ViewModel.IsNoteToolActive), Mode=OneWay}" />
                 <TextBlock
                     Style="{StaticResource StatusTextStyle}"

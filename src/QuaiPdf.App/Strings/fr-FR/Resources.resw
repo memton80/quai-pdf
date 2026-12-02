@@ -777,4 +777,28 @@
   <data name="Note_Delete" xml:space="preserve">
     <value>Supprimer la note</value>
   </data>
+  <data name="Ocr_Title" xml:space="preserve">
+    <value>Reconnaître le texte</value>
+  </data>
+  <data name="Ocr_Unavailable" xml:space="preserve">
+    <value>Windows n'a aucune langue de reconnaissance du texte installée. Ajoutez-en une dans Paramètres, Heure et langue, Langue et région (fonctionnalité « Reconnaissance optique de caractères »).</value>
+  </data>
+  <data name="Ocr_NothingToDo" xml:space="preserve">
+    <value>Toutes ces pages ont déjà du texte : il n'y a rien à reconnaître.</value>
+  </data>
+  <data name="Ocr_NoText" xml:space="preserve">
+    <value>Aucun texte n'a été reconnu sur ces pages.</value>
+  </data>
+  <data name="Ocr_Progress" xml:space="preserve">
+    <value>Reconnaissance du texte : page {0} sur {1}</value>
+  </data>
+  <data name="Ocr_Cancel" xml:space="preserve">
+    <value>Annuler</value>
+  </data>
+  <data name="Toolbar_OcrMenu" xml:space="preserve">
+    <value>Reconnaître le texte des pages scannées (OCR)</value>
+  </data>
+  <data name="Search_NoneScanned" xml:space="preserve">
+    <value>Aucun résultat pour « {0} ». Certaines pages sont des images (scans) : « Reconnaître le texte », dans le menu Plus, les rend cherchables.</value>
+  </data>
 </root>

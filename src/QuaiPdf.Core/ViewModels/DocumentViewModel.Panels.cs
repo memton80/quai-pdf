@@ -204,8 +204,11 @@ public sealed partial class DocumentViewModel
                 SearchResults.Add(result);
             }
 
+            // Rien trouvé et des pages sans texte (scans) : la reconnaissance du texte les rendrait cherchables.
+            var scanned = found.Count == 0 && Enumerable.Range(0, text.PageCount).Any(p => text.GetPage(p).CharCount == 0);
             SearchStatus = found.Count switch
             {
+                0 when scanned => _strings.Format("Search_NoneScanned", query),
                 0 => _strings.Format("Search_None", query),
                 1 => _strings.Get("Search_One"),
                 >= MaxSearchResults => _strings.Format("Search_Many", MaxSearchResults),
