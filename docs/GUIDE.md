@@ -17,7 +17,7 @@ Chaque document s'ouvre dans son **onglet**, en haut de la fenêtre (comme dans 
 
 Fermer le dernier onglet ramène à l'accueil, qui liste les **documents récents** : un clic rouvre un document **à la page où vous l'aviez laissé** (c'est aussi le cas quand vous le rouvrez autrement). **Effacer la liste** la vide ; le réglage **Documents récents** l'arrête tout à fait. La fenêtre se rouvre à la place et à la taille où vous l'aviez laissée.
 
-Fermer le dernier onglet ramène à l'accueil. Un point à côté du nom d'un onglet signale des modifications non enregistrées.
+Un point à côté du nom d'un onglet signale des modifications non enregistrées.
 
 ## Lire
 
