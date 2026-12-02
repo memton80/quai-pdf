@@ -22,6 +22,9 @@ public sealed class AppPaths
 
     public string SettingsFile => Path.Combine(Root, "settings.json");
 
+    /// <summary>Documents ouverts récemment et page où chacun a été laissé.</summary>
+    public string RecentFilesFile => Path.Combine(Root, "recent.json");
+
     public string LogsDirectory => Path.Combine(Root, "logs");
 
     /// <summary>Installateur de la mise à jour en cours (effacé au démarrage suivant).</summary>

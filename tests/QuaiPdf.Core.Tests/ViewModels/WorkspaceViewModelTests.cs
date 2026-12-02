@@ -1,4 +1,5 @@
 using QuaiPdf.Core.Services;
+using QuaiPdf.Core.Storage;
 using QuaiPdf.Core.Tests.Support;
 using QuaiPdf.Core.ViewModels;
 
@@ -11,10 +12,12 @@ public sealed class WorkspaceViewModelTests : IDisposable
     private readonly FakeDialogs _dialogs = new();
     private readonly FakeFileDialogs _files = new();
     private readonly List<DocumentViewModel> _created = [];
+    private readonly RecentFilesService _recent;
     private readonly WorkspaceViewModel _workspace;
 
     public WorkspaceViewModelTests()
     {
+        _recent = new RecentFilesService(_temp.File("recent.json"));
         _workspace = new WorkspaceViewModel(
             () =>
             {
@@ -22,7 +25,8 @@ public sealed class WorkspaceViewModelTests : IDisposable
                 _created.Add(document);
                 return document;
             },
-            _files);
+            _files,
+            recent: _recent);
     }
 
     public void Dispose()
@@ -278,6 +282,88 @@ public sealed class WorkspaceViewModelTests : IDisposable
         await first.SaveAsCommand.ExecuteAsync(null);
 
         Assert.Empty(_dialogs.Errors);
+    }
+
+    [Fact]
+    public async Task OpenedFiles_AppearInRecentFiles()
+    {
+        var a = Write("a.pdf", 2);
+        var b = Write("b.pdf", 2);
+
+        await _workspace.OpenFileAsync(a);
+        await _workspace.OpenFileAsync(b);
+
+        Assert.Equal(["b.pdf", "a.pdf"], _workspace.RecentFiles.Select(r => r.FileName));
+        Assert.True(_workspace.HasRecentFiles);
+    }
+
+    [Fact]
+    public async Task ClosedDocument_ReopensAtThePageItWasLeft()
+    {
+        var a = Write("a.pdf", 4);
+        await _workspace.OpenFileAsync(a);
+        _workspace.Selected.GoToPage(3);
+
+        await _workspace.CloseSelectedCommand.ExecuteAsync(null);
+        Assert.Equal(3, _workspace.RecentFiles[0].Page);
+
+        await _workspace.OpenRecentCommand.ExecuteAsync(_workspace.RecentFiles[0]);
+
+        Assert.Equal(3, _workspace.Selected.CurrentPageNumber);
+    }
+
+    [Fact]
+    public async Task ClosingOneOfSeveralTabs_RemembersItsPage()
+    {
+        var a = Write("a.pdf", 4);
+        await _workspace.OpenFileAsync(a);
+        await _workspace.OpenFileAsync(Write("b.pdf", 2));
+        var first = _workspace.Documents[0];
+        first.GoToPage(4);
+
+        await _workspace.CloseAsync(first);
+
+        Assert.Equal(4, _recent.LastPage(a));
+    }
+
+    [Fact]
+    public async Task RememberOpenDocuments_KeepsEachPageAndTabOrder()
+    {
+        var a = Write("a.pdf", 4);
+        var b = Write("b.pdf", 4);
+        await _workspace.OpenFileAsync(a);
+        await _workspace.OpenFileAsync(b);
+        _workspace.Documents[0].GoToPage(2);
+        _workspace.Documents[1].GoToPage(4);
+
+        _workspace.RememberOpenDocuments();
+
+        Assert.Equal(["a.pdf", "b.pdf"], _workspace.RecentFiles.Select(r => r.FileName));
+        Assert.Equal((2, 4), (_recent.LastPage(a), _recent.LastPage(b)));
+    }
+
+    [Fact]
+    public async Task MissingRecentFile_LeavesTheList()
+    {
+        var a = Write("a.pdf", 2);
+        await _workspace.OpenFileAsync(a);
+        await _workspace.CloseSelectedCommand.ExecuteAsync(null);
+        File.Delete(a);
+
+        await _workspace.OpenRecentCommand.ExecuteAsync(_workspace.RecentFiles[0]);
+
+        Assert.Empty(_workspace.RecentFiles);
+        Assert.False(_workspace.HasRecentFiles);
+    }
+
+    [Fact]
+    public async Task ClearRecentFiles_EmptiesTheList()
+    {
+        await _workspace.OpenFileAsync(Write("a.pdf", 2));
+
+        _workspace.ClearRecentFilesCommand.Execute(null);
+
+        Assert.Empty(_workspace.RecentFiles);
     }
 
     private string Write(string name, int pages)

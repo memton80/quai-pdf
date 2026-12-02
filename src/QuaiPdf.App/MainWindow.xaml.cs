@@ -10,6 +10,8 @@ using Microsoft.UI.Xaml.Input;
 using QuaiPdf.App.Localization;
 using QuaiPdf.App.Services;
 using QuaiPdf.App.Views;
+using QuaiPdf.Core.Models;
+using QuaiPdf.Core.Storage;
 using QuaiPdf.Core.ViewModels;
 using Windows.ApplicationModel.DataTransfer;
 using Windows.Graphics;
@@ -25,7 +27,11 @@ public sealed partial class MainWindow : Window
     private const double DragSpace = 48;
 
     private readonly ILogger<MainWindow> _logger;
+    private readonly ISettingsService _settings;
     private readonly Dictionary<DocumentViewModel, DocumentView> _views = [];
+
+    // Position et taille de la fenêtre hors plein écran et hors « agrandie » : celles rétablies au lancement suivant.
+    private RectInt32? _restoredBounds;
 
     // Fermeture : question en cours, puis fermeture accordée (modifications enregistrées ou abandonnées).
     private bool _closeRequested;
@@ -40,6 +46,7 @@ public sealed partial class MainWindow : Window
         Workspace = services.GetRequiredService<WorkspaceViewModel>();
         Updates = services.GetRequiredService<UpdateBannerViewModel>();
         _logger = services.GetRequiredService<ILogger<MainWindow>>();
+        _settings = services.GetRequiredService<ISettingsService>();
         InitializeComponent();
 
         Title = Workspace.WindowTitle;
@@ -54,6 +61,11 @@ public sealed partial class MainWindow : Window
             if (args.DidSizeChange || args.DidPresenterChange)
             {
                 UpdateTitleBarInsets();
+            }
+
+            if (args.DidSizeChange || args.DidPositionChange)
+            {
+                NoteRestoredBounds();
             }
         };
         RootGrid.Loaded += (_, _) => UpdateTitleBarInsets();
@@ -78,6 +90,7 @@ public sealed partial class MainWindow : Window
         AddShortcuts();
         AppWindow.Closing += OnClosing;
         ResizeForDpi(1240, 860);
+        RestorePlacement();
     }
 
     public WorkspaceViewModel Workspace { get; }
@@ -349,6 +362,8 @@ public sealed partial class MainWindow : Window
     {
         if (_closeAllowed || !Workspace.HasUnsavedChanges)
         {
+            // Fermeture accordée (aussi pour installer une mise à jour) : la session est notée pour la prochaine fois.
+            SaveSession();
             return;
         }
 
@@ -399,6 +414,67 @@ public sealed partial class MainWindow : Window
     {
         _closeAllowed = true;
         Close();
+    }
+
+    // ----- Position de la fenêtre, documents récents -----
+
+    /// <summary>
+    /// Fenêtre rouverte où on l'avait laissée (taille, position, agrandie), si cet endroit est encore sur un écran
+    /// (écran débranché, définition changée : taille par défaut).
+    /// </summary>
+    private void RestorePlacement()
+    {
+        if (_settings.Current.Window is not { IsUsable: true } placement)
+        {
+            return;
+        }
+
+        var bounds = new RectInt32(placement.X, placement.Y, placement.Width, placement.Height);
+        try
+        {
+            if (DisplayArea.GetFromRect(bounds, DisplayAreaFallback.None) is null)
+            {
+                return;
+            }
+
+            AppWindow.MoveAndResize(bounds);
+            _restoredBounds = bounds;
+            if (placement.Maximized && AppWindow.Presenter is OverlappedPresenter presenter)
+            {
+                presenter.Maximize();
+            }
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "Position de la fenêtre non rétablie");
+        }
+    }
+
+    /// <summary>Position « normale » de la fenêtre (ni agrandie, ni réduite, ni en plein écran).</summary>
+    private void NoteRestoredBounds()
+    {
+        if (AppWindow.Presenter is OverlappedPresenter { State: OverlappedPresenterState.Restored })
+        {
+            _restoredBounds = new RectInt32(AppWindow.Position.X, AppWindow.Position.Y, AppWindow.Size.Width, AppWindow.Size.Height);
+        }
+    }
+
+    /// <summary>Fermeture : position de la fenêtre et page de chaque document ouvert, pour la prochaine fois.</summary>
+    private void SaveSession()
+    {
+        try
+        {
+            Workspace.RememberOpenDocuments();
+            if (_restoredBounds is { } bounds)
+            {
+                var maximized = AppWindow.Presenter is OverlappedPresenter { State: OverlappedPresenterState.Maximized };
+                _settings.Update(s => s.Window = new WindowPlacement(bounds.X, bounds.Y, bounds.Width, bounds.Height, maximized));
+            }
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "Session non enregistrée");
+        }
     }
 
     /// <summary>Bouton du bandeau : mettre à jour (ou ouvrir la page de la release), ou annuler le téléchargement.</summary>

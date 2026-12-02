@@ -40,6 +40,18 @@ public sealed partial class SettingsViewModel : ObservableObject
     [ObservableProperty]
     public partial bool CheckForUpdates { get; set; }
 
+    /// <summary>Garder la liste des documents récents et la page où chacun a été laissé.</summary>
+    [ObservableProperty]
+    public partial bool RememberRecentFiles { get; set; }
+
+    partial void OnRememberRecentFilesChanged(bool value)
+    {
+        if (!_loading)
+        {
+            _settings.Update(s => s.RememberRecentFiles = value);
+        }
+    }
+
     partial void OnThemeIndexChanged(int value)
     {
         if (!_loading && Enum.IsDefined((AppTheme)value))
@@ -82,6 +94,7 @@ public sealed partial class SettingsViewModel : ObservableObject
             ShowThumbnails = current.ShowThumbnails;
             SidePanel = current.SidePanel;
             CheckForUpdates = current.CheckForUpdates;
+            RememberRecentFiles = current.RememberRecentFiles;
         }
         finally
         {

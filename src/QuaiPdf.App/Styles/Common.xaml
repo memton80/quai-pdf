@@ -628,8 +628,66 @@
     <Style x:Key="EmptyStatePanelStyle" TargetType="StackPanel">
         <Setter Property="HorizontalAlignment" Value="Center" />
         <Setter Property="VerticalAlignment" Value="Center" />
-        <Setter Property="MaxWidth" Value="380" />
+        <Setter Property="MaxWidth" Value="480" />
+        <Setter Property="Margin" Value="24" />
         <Setter Property="Spacing" Value="12" />
+    </Style>
+
+    <!-- Accueil : défile si la fenêtre est trop basse pour la liste des documents récents. -->
+    <Style x:Key="HomeScrollerStyle" TargetType="ScrollViewer">
+        <Setter Property="HorizontalScrollBarVisibility" Value="Disabled" />
+        <Setter Property="VerticalScrollBarVisibility" Value="Auto" />
+    </Style>
+
+    <Style x:Key="RecentFilesPanelStyle" TargetType="StackPanel">
+        <Setter Property="Margin" Value="0,24,0,0" />
+        <Setter Property="Spacing" Value="4" />
+        <Setter Property="MinWidth" Value="360" />
+    </Style>
+
+    <Style
+        x:Key="RecentFilesHeaderStyle"
+        BasedOn="{StaticResource BodyStrongTextBlockStyle}"
+        TargetType="TextBlock">
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+
+    <Style x:Key="RecentFilesClearStyle" TargetType="HyperlinkButton">
+        <Setter Property="HorizontalAlignment" Value="Right" />
+        <Setter Property="Padding" Value="6,2" />
+    </Style>
+
+    <Style x:Key="RecentFilesListStyle" TargetType="ListView">
+        <Setter Property="SelectionMode" Value="None" />
+        <Setter Property="Margin" Value="-12,0" />
+    </Style>
+
+    <Style x:Key="RecentFileItemStyle" TargetType="Grid">
+        <Setter Property="Padding" Value="0,8" />
+        <Setter Property="ColumnSpacing" Value="12" />
+    </Style>
+
+    <Style x:Key="RecentFileIconStyle" TargetType="FontIcon">
+        <Setter Property="FontSize" Value="20" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}" />
+    </Style>
+
+    <Style
+        x:Key="RecentFileNameStyle"
+        BasedOn="{StaticResource BodyTextBlockStyle}"
+        TargetType="TextBlock">
+        <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+        <Setter Property="TextWrapping" Value="NoWrap" />
+    </Style>
+
+    <Style
+        x:Key="RecentFileFolderStyle"
+        BasedOn="{StaticResource CaptionTextBlockStyle}"
+        TargetType="TextBlock">
+        <Setter Property="Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}" />
+        <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+        <Setter Property="TextWrapping" Value="NoWrap" />
     </Style>
 
     <Style x:Key="EmptyStateIconStyle" TargetType="FontIcon">

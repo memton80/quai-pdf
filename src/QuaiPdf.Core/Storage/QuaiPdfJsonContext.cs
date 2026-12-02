@@ -16,6 +16,7 @@ namespace QuaiPdf.Core.Storage;
     AllowTrailingCommas = true,
     Converters = [typeof(CamelCaseEnumConverter<AppTheme>), typeof(CamelCaseEnumConverter<SidePanel>)])]
 [JsonSerializable(typeof(AppSettings))]
+[JsonSerializable(typeof(RecentFilesData))]
 internal sealed partial class QuaiPdfJsonContext : JsonSerializerContext;
 
 /// <summary>Énumération écrite en texte camelCase (<c>"dark"</c>) ; les nombres restent acceptés en lecture.</summary>

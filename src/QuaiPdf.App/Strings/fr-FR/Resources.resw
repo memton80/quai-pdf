@@ -681,4 +681,19 @@
   <data name="Link_Refused" xml:space="preserve">
     <value>Ce lien mène à « {0} ». Quai PDF n'ouvre que les adresses web et de courriel : un PDF ne lance jamais un programme ni un fichier.</value>
   </data>
+  <data name="Recent_Title" xml:space="preserve">
+    <value>Documents récents</value>
+  </data>
+  <data name="Recent_Clear" xml:space="preserve">
+    <value>Effacer la liste</value>
+  </data>
+  <data name="Recent_ClearTooltip" xml:space="preserve">
+    <value>Effacer la liste des documents récents (les fichiers ne sont pas touchés)</value>
+  </data>
+  <data name="Settings_RecentFiles" xml:space="preserve">
+    <value>Documents récents</value>
+  </data>
+  <data name="Settings_RecentFilesDescription" xml:space="preserve">
+    <value>Garde sur cet ordinateur la liste des derniers documents ouverts et la page où chacun a été laissé, pour les rouvrir à cet endroit. Coupé, la liste est effacée.</value>
+  </data>
 </root>

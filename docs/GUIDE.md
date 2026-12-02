@@ -15,6 +15,8 @@ Chaque document s'ouvre dans son **onglet**, en haut de la fenêtre (comme dans 
 | Fermer l'onglet | la croix de l'onglet, `Ctrl+W` ou `Ctrl+F4` |
 | Changer l'ordre | faites glisser l'onglet |
 
+Fermer le dernier onglet ramène à l'accueil, qui liste les **documents récents** : un clic rouvre un document **à la page où vous l'aviez laissé** (c'est aussi le cas quand vous le rouvrez autrement). **Effacer la liste** la vide ; le réglage **Documents récents** l'arrête tout à fait. La fenêtre se rouvre à la place et à la taille où vous l'aviez laissée.
+
 Fermer le dernier onglet ramène à l'accueil. Un point à côté du nom d'un onglet signale des modifications non enregistrées.
 
 ## Lire
@@ -140,7 +142,8 @@ Certains documents s'affichent sans pouvoir être modifiés (un bandeau l'indiqu
 
 ## Vos données
 
-- Réglages : `%LOCALAPPDATA%\QuaiPdf\settings.json` (thème, volet latéral).
+- Réglages : `%LOCALAPPDATA%\QuaiPdf\settings.json` (thème, volet latéral, position de la fenêtre).
+- Documents récents : `%LOCALAPPDATA%\QuaiPdf\recent.json` (chemin des dix derniers documents et page où chacun a été laissé), sur cet ordinateur seulement ; effacé quand le réglage **Documents récents** est coupé.
 - Journaux : `%LOCALAPPDATA%\QuaiPdf\logs` (7 jours). Ils contiennent les noms des fichiers ouverts, jamais leur contenu ni de mot de passe.
 - Au démarrage, Quai PDF demande à GitHub le numéro de la dernière version publiée (rien sur vous ni sur vos documents). Désactivable dans les **Réglages**. C'est sa seule connexion.
 - Installateur d'une mise à jour : `%LOCALAPPDATA%\QuaiPdf\updates`, effacé au démarrage suivant.

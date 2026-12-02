@@ -206,13 +206,27 @@ internal static class SmokeTest
             await WaitForAsync(() => ReferenceEquals(window.SelectedTab, document), "onglet du premier document sélectionné");
             Check(window.View.ShownPageNumber >= 1, "vue du premier onglet affichée");
 
-            // Fermeture des onglets : le dernier revient à l'accueil.
+            // Fermeture des onglets : le dernier revient à l'accueil. Le document est laissé à la page 3.
             Check(await WithTimeout(workspace.CloseAsync(locked), "fermeture de l'onglet protégé"), "fermeture de l'onglet protégé");
             Check(workspace.Documents.Count == 1 && ReferenceEquals(workspace.Selected, document), "un onglet restant après fermeture");
+            document.GoToPage(3);
+            await WaitForAsync(() => window.View.ShownPageNumber == 3, "page 3 avant la fermeture");
             await workspace.CloseSelectedCommand.ExecuteAsync(null);
             Check(workspace.Documents.Count == 1 && !workspace.Selected.HasDocument, "le dernier onglet fermé revient à l'accueil");
             Check(window.Title == "Quai PDF", $"titre de fenêtre à l'accueil : « {window.Title} »");
             report.Add("Onglets : ouverture dans un nouvel onglet, fichier déjà ouvert retrouvé, fermeture : OK");
+
+            // Documents récents : sur l'accueil, et rouverts à la page où on les avait laissés.
+            Check(
+                workspace.RecentFiles.FirstOrDefault() is { } recent && string.Equals(recent.Path, saved, StringComparison.OrdinalIgnoreCase) && recent.Page == 3,
+                $"document fermé en tête des récents, page 3 ({workspace.RecentFiles.FirstOrDefault()?.FileName}, page {workspace.RecentFiles.FirstOrDefault()?.Page})");
+            await Task.Delay(800);
+            await CaptureAsync(hwnd, directory, "7-recents.png", report);
+            await WithTimeout(workspace.OpenRecentCommand.ExecuteAsync(workspace.RecentFiles[0]), "réouverture d'un document récent");
+            Check(workspace.Selected.HasDocument && workspace.Selected.CurrentPageNumber == 3, $"document récent rouvert page {workspace.Selected.CurrentPageNumber} au lieu de 3");
+            await WaitForAsync(() => window.View.ShownPageNumber == 3 && window.View.RenderedPageCount > 0, "document récent montré à la page 3");
+            await workspace.CloseSelectedCommand.ExecuteAsync(null);
+            report.Add($"Documents récents : {workspace.RecentFiles.Count}, réouverture à la page où on l'avait laissé : OK");
 
             await SingleInstanceAsync(workspace, directory, report);
 

@@ -83,7 +83,9 @@ public sealed class JsonSettingsService : ISettingsService
         a.Theme == b.Theme
         && a.ShowThumbnails == b.ShowThumbnails
         && a.SidePanel == b.SidePanel
-        && a.CheckForUpdates == b.CheckForUpdates;
+        && a.CheckForUpdates == b.CheckForUpdates
+        && a.RememberRecentFiles == b.RememberRecentFiles
+        && a.Window == b.Window;
 
     private AppSettings Load()
     {

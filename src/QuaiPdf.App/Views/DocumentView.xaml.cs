@@ -375,6 +375,22 @@ public sealed partial class DocumentView : UserControl
     }
 
     /// <summary>Bouton « Idée ou bug » : formulaire, puis page GitHub d'une nouvelle issue dans le navigateur.</summary>
+    /// <summary>Accueil : un document récent s'ouvre dans cet onglet, à la page où on l'avait laissé.</summary>
+    private async void OnRecentFileClick(object sender, ItemClickEventArgs e)
+    {
+        try
+        {
+            if (e.ClickedItem is RecentFileViewModel file)
+            {
+                await Workspace.OpenRecentCommand.ExecuteAsync(file);
+            }
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Ouverture d'un document récent interrompue");
+        }
+    }
+
     private async void OnFeedbackClick(object sender, RoutedEventArgs e)
     {
         try

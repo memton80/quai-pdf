@@ -38,6 +38,10 @@ internal static class AppServices
 
         // Réglages
         services.AddSingleton<ISettingsService, JsonSettingsService>();
+        services.AddSingleton<IRecentFiles>(provider => new RecentFilesService(
+            provider.GetRequiredService<AppPaths>(),
+            provider.GetRequiredService<ISettingsService>(),
+            provider.GetRequiredService<ILogger<RecentFilesService>>()));
 
         // Interface
         services.AddSingleton<IStrings, ReswStrings>();
@@ -65,7 +69,8 @@ internal static class AppServices
                 provider.GetRequiredService<ILogger<DocumentViewModel>>(),
                 provider.GetRequiredService<IUriLauncher>()),
             provider.GetRequiredService<IFileDialogs>(),
-            provider.GetRequiredService<ILogger<WorkspaceViewModel>>()));
+            provider.GetRequiredService<ILogger<WorkspaceViewModel>>(),
+            provider.GetRequiredService<IRecentFiles>()));
         services.AddSingleton<SettingsViewModel>();
 
         // Mises à jour (comme Quai) : une requête à l'API publique de GitHub, puis, sur demande, le téléchargement de

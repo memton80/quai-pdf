@@ -4,9 +4,26 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
+using QuaiPdf.Core.Models;
 using QuaiPdf.Core.Services;
+using QuaiPdf.Core.Storage;
 
 namespace QuaiPdf.Core.ViewModels;
+
+/// <summary>Un document récent sur l'accueil : nom du fichier, dossier, page où on l'avait laissé.</summary>
+public sealed class RecentFileViewModel(RecentFile file)
+{
+    public string Path { get; } = file.Path;
+
+    public string FileName { get; } = System.IO.Path.GetFileName(file.Path);
+
+    public string Folder { get; } = System.IO.Path.GetDirectoryName(file.Path) ?? string.Empty;
+
+    public int Page { get; } = file.Page;
+
+    /// <summary>Nom d'accessibilité : fichier et dossier.</summary>
+    public string AccessibleName => $"{FileName}, {Folder}";
+}
 
 /// <summary>
 /// Les onglets de la fenêtre : un document par onglet, chacun avec son historique et sa propre vue. Il reste toujours
@@ -16,13 +33,25 @@ public sealed partial class WorkspaceViewModel : ObservableObject, IDisposable
 {
     private readonly Func<DocumentViewModel> _createDocument;
     private readonly IFileDialogs _files;
+    private readonly IRecentFiles? _recent;
     private readonly ILogger _logger;
 
-    public WorkspaceViewModel(Func<DocumentViewModel> createDocument, IFileDialogs files, ILogger<WorkspaceViewModel>? logger = null)
+    public WorkspaceViewModel(
+        Func<DocumentViewModel> createDocument,
+        IFileDialogs files,
+        ILogger<WorkspaceViewModel>? logger = null,
+        IRecentFiles? recent = null)
     {
         _createDocument = createDocument;
         _files = files;
+        _recent = recent;
         _logger = logger ?? NullLogger<WorkspaceViewModel>.Instance;
+        if (recent is not null)
+        {
+            recent.Changed += (_, _) => LoadRecentFiles();
+            LoadRecentFiles();
+        }
+
         var first = _createDocument();
         Documents.Add(first);
         Subscribe(first);
@@ -43,6 +72,11 @@ public sealed partial class WorkspaceViewModel : ObservableObject, IDisposable
 
     /// <summary>Au moins un document a des modifications non enregistrées.</summary>
     public bool HasUnsavedChanges => Documents.Any(d => d.IsModified);
+
+    /// <summary>Documents récents montrés sur l'accueil, du plus récent au plus ancien.</summary>
+    public ObservableCollection<RecentFileViewModel> RecentFiles { get; } = [];
+
+    public bool HasRecentFiles => RecentFiles.Count > 0;
 
     /// <summary>Fichiers ouverts (rouverts après une mise à jour), dans l'ordre des onglets.</summary>
     public IReadOnlyList<string> OpenPaths => [.. Documents.Select(d => d.FilePath).OfType<string>()];
@@ -75,7 +109,8 @@ public sealed partial class WorkspaceViewModel : ObservableObject, IDisposable
         bool opened;
         try
         {
-            opened = await document.OpenFileAsync(fullPath);
+            // Reprise de la lecture : la page où on avait laissé ce document.
+            opened = await document.OpenFileAsync(fullPath, _recent?.LastPage(fullPath));
         }
         catch
         {
@@ -90,6 +125,16 @@ public sealed partial class WorkspaceViewModel : ObservableObject, IDisposable
         if (!opened && created)
         {
             Remove(document, previous);
+        }
+
+        if (opened)
+        {
+            _recent?.Remember(fullPath, document.CurrentPageNumber);
+        }
+        else if (!File.Exists(fullPath))
+        {
+            // Document récent déplacé ou supprimé : il quitte la liste.
+            _recent?.Forget(fullPath);
         }
 
         return opened;
@@ -125,7 +170,15 @@ public sealed partial class WorkspaceViewModel : ObservableObject, IDisposable
 
         if (Documents.Count == 1)
         {
-            return await document.CloseAsync();
+            var path = document.FilePath;
+            var page = document.CurrentPageNumber;
+            if (!await document.CloseAsync())
+            {
+                return false;
+            }
+
+            Remember(path, page);
+            return true;
         }
 
         if (document.IsBusy)
@@ -138,6 +191,9 @@ public sealed partial class WorkspaceViewModel : ObservableObject, IDisposable
         {
             return false;
         }
+
+        // Après la question : « Enregistrer sous » a pu changer son chemin.
+        Remember(document.FilePath, document.CurrentPageNumber);
 
         var index = Documents.IndexOf(document);
         var next = Documents[index == Documents.Count - 1 ? index - 1 : index + 1];
@@ -162,6 +218,18 @@ public sealed partial class WorkspaceViewModel : ObservableObject, IDisposable
         }
 
         return true;
+    }
+
+    /// <summary>
+    /// Fermeture de la fenêtre : la page où en est chaque document ouvert est notée (le premier onglet finit en tête
+    /// des récents).
+    /// </summary>
+    public void RememberOpenDocuments()
+    {
+        foreach (var document in Documents.Reverse())
+        {
+            Remember(document.FilePath, document.CurrentPageNumber);
+        }
     }
 
     public void SelectNext() => SelectAt(Documents.IndexOf(Selected) + 1);
@@ -189,6 +257,33 @@ public sealed partial class WorkspaceViewModel : ObservableObject, IDisposable
 
     [RelayCommand(CanExecute = nameof(CanCloseSelected))]
     private Task CloseSelectedAsync() => CloseAsync(Selected);
+
+    /// <summary>Ouvre un document récent (accueil).</summary>
+    [RelayCommand]
+    private Task OpenRecentAsync(RecentFileViewModel? file) => file is null ? Task.CompletedTask : OpenFileAsync(file.Path);
+
+    /// <summary>Vide la liste des documents récents (accueil).</summary>
+    [RelayCommand]
+    private void ClearRecentFiles() => _recent?.Clear();
+
+    private void Remember(string? path, int page)
+    {
+        if (path is not null)
+        {
+            _recent?.Remember(path, page);
+        }
+    }
+
+    private void LoadRecentFiles()
+    {
+        RecentFiles.Clear();
+        foreach (var file in _recent?.Files ?? [])
+        {
+            RecentFiles.Add(new RecentFileViewModel(file));
+        }
+
+        OnPropertyChanged(nameof(HasRecentFiles));
+    }
 
     private bool CanCloseSelected() => Documents.Count > 1 || Selected.HasDocument;
 

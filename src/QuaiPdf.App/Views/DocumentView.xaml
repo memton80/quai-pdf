@@ -328,19 +328,58 @@
                 Visibility="{x:Bind ui:UiHelpers.VisibleIf(ViewModel.IsReadOnly), Mode=OneWay}" />
         </StackPanel>
 
-        <!-- Accueil : aucun document dans cet onglet. -->
-        <StackPanel
+        <!-- Accueil : aucun document dans cet onglet ; les documents récents en dessous. -->
+        <ScrollViewer
             Grid.Row="2"
-            Style="{StaticResource EmptyStatePanelStyle}"
+            Style="{StaticResource HomeScrollerStyle}"
             Visibility="{x:Bind ui:UiHelpers.VisibleIf(ViewModel.IsEmpty), Mode=OneWay}">
-            <FontIcon Glyph="&#xE8A5;" Style="{StaticResource EmptyStateIconStyle}" />
-            <TextBlock Style="{StaticResource EmptyStateTitleStyle}" Text="{l:Str Key=Empty_Title}" />
-            <TextBlock Style="{StaticResource EmptyStateHintStyle}" Text="{l:Str Key=Empty_Hint}" />
-            <Button
-                Command="{x:Bind Workspace.OpenCommand}"
-                Content="{l:Str Key=Empty_Open}"
-                Style="{StaticResource EmptyStateButtonStyle}" />
-        </StackPanel>
+            <StackPanel Style="{StaticResource EmptyStatePanelStyle}">
+                <FontIcon Glyph="&#xE8A5;" Style="{StaticResource EmptyStateIconStyle}" />
+                <TextBlock Style="{StaticResource EmptyStateTitleStyle}" Text="{l:Str Key=Empty_Title}" />
+                <TextBlock Style="{StaticResource EmptyStateHintStyle}" Text="{l:Str Key=Empty_Hint}" />
+                <Button
+                    Command="{x:Bind Workspace.OpenCommand}"
+                    Content="{l:Str Key=Empty_Open}"
+                    Style="{StaticResource EmptyStateButtonStyle}" />
+
+                <StackPanel Style="{StaticResource RecentFilesPanelStyle}" Visibility="{x:Bind ui:UiHelpers.VisibleIf(Workspace.HasRecentFiles), Mode=OneWay}">
+                    <Grid>
+                        <TextBlock Style="{StaticResource RecentFilesHeaderStyle}" Text="{l:Str Key=Recent_Title}" />
+                        <HyperlinkButton
+                            Command="{x:Bind Workspace.ClearRecentFilesCommand}"
+                            Content="{l:Str Key=Recent_Clear}"
+                            Style="{StaticResource RecentFilesClearStyle}"
+                            ToolTipService.ToolTip="{l:Str Key=Recent_ClearTooltip}" />
+                    </Grid>
+                    <ListView
+                        x:Name="RecentList"
+                        AutomationProperties.Name="{l:Str Key=Recent_Title}"
+                        IsItemClickEnabled="True"
+                        ItemClick="OnRecentFileClick"
+                        ItemsSource="{x:Bind Workspace.RecentFiles}"
+                        Style="{StaticResource RecentFilesListStyle}">
+                        <ListView.ItemTemplate>
+                            <DataTemplate x:DataType="vm:RecentFileViewModel">
+                                <Grid
+                                    AutomationProperties.Name="{x:Bind AccessibleName}"
+                                    Style="{StaticResource RecentFileItemStyle}"
+                                    ToolTipService.ToolTip="{x:Bind Path}">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <FontIcon Glyph="&#xE8A5;" Style="{StaticResource RecentFileIconStyle}" />
+                                    <StackPanel Grid.Column="1">
+                                        <TextBlock Style="{StaticResource RecentFileNameStyle}" Text="{x:Bind FileName}" />
+                                        <TextBlock Style="{StaticResource RecentFileFolderStyle}" Text="{x:Bind Folder}" />
+                                    </StackPanel>
+                                </Grid>
+                            </DataTemplate>
+                        </ListView.ItemTemplate>
+                    </ListView>
+                </StackPanel>
+            </StackPanel>
+        </ScrollViewer>
 
         <!-- Document : rail, volet, pages. -->
         <Grid Grid.Row="2" Visibility="{x:Bind ui:UiHelpers.VisibleIf(ViewModel.HasDocument), Mode=OneWay}">

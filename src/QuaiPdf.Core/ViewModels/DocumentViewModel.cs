@@ -224,7 +224,8 @@ public sealed partial class DocumentViewModel : ObservableObject, IDisposable
     }
 
     /// <summary>Ouvre un fichier (commande « Ouvrir », ligne de commande, glisser-déposer).</summary>
-    public async Task<bool> OpenFileAsync(string path)
+    /// <param name="startPage">Page à montrer d'abord (à partir de 1 : celle où on l'avait laissé), sinon la première.</param>
+    public async Task<bool> OpenFileAsync(string path, int? startPage = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(path);
         if (IsBusy || !await ConfirmCloseAsync())
@@ -235,7 +236,7 @@ public sealed partial class DocumentViewModel : ObservableObject, IDisposable
         IsBusy = true;
         try
         {
-            return await LoadFileAsync(Path.GetFullPath(path));
+            return await LoadFileAsync(Path.GetFullPath(path), startPage);
         }
         finally
         {
@@ -541,7 +542,7 @@ public sealed partial class DocumentViewModel : ObservableObject, IDisposable
 
     partial void OnIsBusyChanged(bool value) => RefreshCommands();
 
-    private async Task<bool> LoadFileAsync(string path)
+    private async Task<bool> LoadFileAsync(string path, int? startPage)
     {
         var name = Path.GetFileName(path);
         byte[] content;
@@ -595,7 +596,7 @@ public sealed partial class DocumentViewModel : ObservableObject, IDisposable
         HasDocument = true;
         _savedContent = content;
         _diskStamp = stamp;
-        Show(content, rendered, [], scrollTo: 0);
+        Show(content, rendered, [], scrollTo: Math.Clamp((startPage ?? 1) - 1, 0, rendered.Pages.Count - 1));
         if (FitWidthZoom() is { } zoom)
         {
             Zoom = Math.Min(zoom, MaxOpeningZoom);

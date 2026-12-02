@@ -17,6 +17,10 @@
         </RadioButtons>
         <ToggleSwitch Header="{l:Str Key=Settings_Thumbnails}" IsOn="{x:Bind Settings.ShowThumbnails, Mode=TwoWay}" />
         <StackPanel>
+            <ToggleSwitch Header="{l:Str Key=Settings_RecentFiles}" IsOn="{x:Bind Settings.RememberRecentFiles, Mode=TwoWay}" />
+            <TextBlock Style="{StaticResource DialogHintStyle}" Text="{l:Str Key=Settings_RecentFilesDescription}" />
+        </StackPanel>
+        <StackPanel>
             <ToggleSwitch Header="{l:Str Key=Settings_Updates}" IsOn="{x:Bind Settings.CheckForUpdates, Mode=TwoWay}" />
             <TextBlock Style="{StaticResource DialogHintStyle}" Text="{l:Str Key=Settings_UpdatesDescription}" />
         </StackPanel>
