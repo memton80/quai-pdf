@@ -274,6 +274,7 @@ internal static class SmokeTest
             report.Add($"Documents récents : {workspace.RecentFiles.Count}, réouverture à la page où on l'avait laissé : OK");
 
             await SingleInstanceAsync(workspace, directory, report);
+            await FormAsync(window, workspace, hwnd, directory, report);
 
             report.Add("Test de fumée : OK");
             File.WriteAllLines(Path.Combine(directory, "smoke-report.txt"), report);
@@ -697,6 +698,34 @@ internal static class SmokeTest
     /// à cette fenêtre, qui l'ouvre dans un onglet, et s'arrête aussitôt. Le second processus hérite du dossier de
     /// données isolé du test, donc de sa clé d'instance.
     /// </summary>
+    /// <summary>
+    /// Formulaire : un champ texte et une case, listés dans le volet « Formulaire » ; un texte tapé dans le volet est écrit
+    /// dans le document (valeur et apparence), puis le document est enregistré et son onglet fermé.
+    /// </summary>
+    private static async Task FormAsync(MainWindow window, WorkspaceViewModel workspace, IntPtr hwnd, string directory, List<string> report)
+    {
+        var path = Path.Combine(directory, "formulaire.pdf");
+        File.WriteAllBytes(path, SampleForm.Create());
+        Check(await WithTimeout(workspace.OpenFileAsync(path), "ouverture du formulaire"), "ouverture du formulaire");
+        var document = workspace.Selected;
+        window.View.OpenPanel(SidePanel.Form);
+        await WaitForAsync(() => document.FormFields.Count == 2, $"champs du formulaire listés ({document.FormFields.Count})");
+
+        document.FormFields[0].Text = "Quai PDF";
+        document.FormFields[1].IsChecked = true;
+        await WaitForAsync(
+            () => !document.IsBusy && document.Content is { } content && PdfForms.Read(content) is [{ Value: "Quai PDF" }, { Value: "Oui" }],
+            "champs remplis depuis le volet");
+        await Task.Delay(800);
+        await CaptureAsync(hwnd, directory, "8-formulaire.png", report);
+
+        Check(await WithTimeout(document.SaveToAsync(path), "enregistrement du formulaire"), "enregistrement du formulaire");
+        Check(PdfForms.Read(File.ReadAllBytes(path))[0].Value == "Quai PDF", "valeur du champ enregistrée");
+        window.View.OpenPanel(SidePanel.Pages);
+        Check(await WithTimeout(workspace.CloseAsync(document), "fermeture du formulaire"), "fermeture du formulaire");
+        report.Add("Formulaire : champ texte et case remplis depuis le volet, enregistrés : OK");
+    }
+
     private static async Task SingleInstanceAsync(WorkspaceViewModel workspace, string directory, List<string> report)
     {
         var path = Path.Combine(directory, "second fichier.pdf");
@@ -798,6 +827,64 @@ internal static class SmokeTest
     /// de texte (police Arial de Windows, intégrée au fichier par PDFsharp) sert à la sélection et à la recherche, et le
     /// plan a un chapitre par page.
     /// </summary>
+    /// <summary>Formulaire minimal : un champ texte « nom » et une case « accord » (état coché « Oui »).</summary>
+    private static class SampleForm
+    {
+        public static byte[] Create()
+        {
+            using var document = new PdfDocument();
+            var page = document.AddPage();
+            page.Width = XUnit.FromPoint(400);
+            page.Height = XUnit.FromPoint(300);
+            var fields = new PdfArray(document);
+            var form = new PdfDictionary(document);
+            form.Elements["/Fields"] = fields;
+            document.Internals.AddObject(form);
+            document.Internals.Catalog.Elements["/AcroForm"] = form.Reference;
+            var annotations = new PdfArray(document);
+            page.Elements["/Annots"] = annotations;
+
+            var name = Widget(document, page, "/Tx", "nom", 40, 220, 240, 24);
+            name.Elements["/DA"] = new PdfString("/Helv 12 Tf 0 g");
+            fields.Elements.Add(name.Reference!);
+            annotations.Elements.Add(name.Reference!);
+
+            var accord = Widget(document, page, "/Btn", "accord", 40, 180, 16, 16);
+            var on = new PdfDictionary(document);
+            on.Elements["/Type"] = new PdfName("/XObject");
+            on.Elements["/Subtype"] = new PdfName("/Form");
+            on.Elements["/BBox"] = new PdfArray(document, new PdfInteger(0), new PdfInteger(0), new PdfInteger(16), new PdfInteger(16));
+            on.CreateStream("0 g 3 3 10 10 re f"u8.ToArray());
+            document.Internals.AddObject(on);
+            var normal = new PdfDictionary(document);
+            normal.Elements["/Oui"] = on.Reference;
+            var appearance = new PdfDictionary(document);
+            appearance.Elements["/N"] = normal;
+            accord.Elements["/AP"] = appearance;
+            accord.Elements["/AS"] = new PdfName("/Off");
+            fields.Elements.Add(accord.Reference!);
+            annotations.Elements.Add(accord.Reference!);
+
+            using var output = new MemoryStream();
+            document.Save(output, false);
+            return output.ToArray();
+        }
+
+        private static PdfDictionary Widget(PdfDocument document, PdfPage page, string type, string name, double x, double y, double w, double h)
+        {
+            var widget = new PdfDictionary(document);
+            widget.Elements["/Type"] = new PdfName("/Annot");
+            widget.Elements["/Subtype"] = new PdfName("/Widget");
+            widget.Elements["/FT"] = new PdfName(type);
+            widget.Elements["/T"] = new PdfString(name);
+            widget.Elements["/F"] = new PdfInteger(4);
+            widget.Elements["/Rect"] = new PdfArray(document, new PdfReal(x), new PdfReal(y), new PdfReal(x + w), new PdfReal(y + h));
+            widget.Elements["/P"] = page.Reference;
+            document.Internals.AddObject(widget);
+            return widget;
+        }
+    }
+
     private static class SampleDocument
     {
         public static byte[] Create(string? ownerPassword = null)

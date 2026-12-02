@@ -801,4 +801,10 @@
   <data name="Search_NoneScanned" xml:space="preserve">
     <value>Aucun résultat pour « {0} ». Certaines pages sont des images (scans) : « Reconnaître le texte », dans le menu Plus, les rend cherchables.</value>
   </data>
+  <data name="Panel_Form" xml:space="preserve">
+    <value>Formulaire</value>
+  </data>
+  <data name="Form_None" xml:space="preserve">
+    <value>Ce document n'a pas de champ à remplir.</value>
+  </data>
 </root>

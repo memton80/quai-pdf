@@ -24,7 +24,7 @@ using DispatcherQueueTimer = Microsoft.UI.Dispatching.DispatcherQueueTimer;
 
 namespace QuaiPdf.App.Views;
 
-/// <summary>Rail des volets (pages, plan, recherche, propriétés) et recherche dans le texte.</summary>
+/// <summary>Rail des volets (pages, plan, recherche, propriétés, formulaire) et recherche dans le texte.</summary>
 public sealed partial class DocumentView
 {
     // ----- Rail et volets -----
@@ -55,11 +55,13 @@ public sealed partial class DocumentView
         OutlinePanel.Visibility = UiHelpers.VisibleIf(_panel == SidePanel.Outline);
         SearchPanel.Visibility = UiHelpers.VisibleIf(_panel == SidePanel.Search);
         PropertiesPanel.Visibility = UiHelpers.VisibleIf(_panel == SidePanel.Properties);
+        FormPanel.Visibility = UiHelpers.VisibleIf(_panel == SidePanel.Form);
         PanelTitle.Text = Loc.Get(_panel switch
         {
             SidePanel.Outline => "Panel_Outline",
             SidePanel.Search => "Panel_Search",
             SidePanel.Properties => "Panel_Properties",
+            SidePanel.Form => "Panel_Form",
             _ => "Panel_Pages",
         });
         UpdateRail();
@@ -79,6 +81,7 @@ public sealed partial class DocumentView
         OutlineButton.IsChecked = open && _panel == SidePanel.Outline;
         SearchButton.IsChecked = open && _panel == SidePanel.Search;
         PropertiesButton.IsChecked = open && _panel == SidePanel.Properties;
+        FormButton.IsChecked = open && _panel == SidePanel.Form;
     }
 
     /// <summary>Contenu du volet relu après une ouverture ou une modification (plan, propriétés).</summary>
@@ -95,6 +98,9 @@ public sealed partial class DocumentView
                     break;
                 case SidePanel.Properties:
                     _ = RefreshPropertiesAsync();
+                    break;
+                case SidePanel.Form:
+                    _ = RefreshFormAsync();
                     break;
             }
         }
@@ -113,6 +119,18 @@ public sealed partial class DocumentView
         catch (Exception ex)
         {
             _logger.LogWarning(ex, "Propriétés du document non affichées");
+        }
+    }
+
+    private async Task RefreshFormAsync()
+    {
+        try
+        {
+            await ViewModel.RefreshFormAsync();
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "Formulaire du document non affiché");
         }
     }
 

@@ -22,6 +22,9 @@ public enum SidePanel
 
     /// <summary>Propriétés du document et du fichier.</summary>
     Properties,
+
+    /// <summary>Champs du formulaire à remplir.</summary>
+    Form,
 }
 
 /// <summary>Position et taille de la fenêtre (pixels de l'écran), rétablies au lancement suivant.</summary>

@@ -34,6 +34,7 @@
 - **Faire le tri.** Supprimez les pages inutiles (`Suppr` dans les vignettes) : elles disparaissent vraiment du fichier, signets et liens compris.
 - **Assembler.** Insérez les pages d'un ou plusieurs autres PDF après la page en cours (`Ctrl+I`).
 - **Extraire.** Enregistrez quelques pages dans un nouveau PDF (`Ctrl+E`).
+- **Remplir les formulaires.** Volet **Formulaire** : textes, cases, listes ; la valeur s'affiche partout, impression comprise.
 - **Imprimer.** `Ctrl+P` : la boîte d'impression de Windows, chaque page ajustée à la feuille.
 - **Renseigner.** Titre, auteur, sujet, mots-clés (`Ctrl+D`).
 - **Changer d'avis.** Annuler (`Ctrl+Z`) et rétablir (`Ctrl+Y`) : rien n'est écrit sur le disque avant « Enregistrer ».

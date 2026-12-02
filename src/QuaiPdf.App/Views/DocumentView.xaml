@@ -490,6 +490,15 @@
                     ToolTipService.ToolTip="{l:Str Key=Panel_Properties}">
                     <FontIcon Glyph="&#xE946;" Style="{StaticResource RailIconStyle}" />
                 </ToggleButton>
+                <ToggleButton
+                    x:Name="FormButton"
+                    AutomationProperties.Name="{l:Str Key=Panel_Form}"
+                    Click="OnRailClick"
+                    Style="{StaticResource RailButtonStyle}"
+                    Tag="Form"
+                    ToolTipService.ToolTip="{l:Str Key=Panel_Form}">
+                    <FontIcon Glyph="&#xE762;" Style="{StaticResource RailIconStyle}" />
+                </ToggleButton>
             </StackPanel>
 
             <!-- Volet : un seul contenu visible à la fois, choisi dans le rail. -->
@@ -637,6 +646,70 @@
                             Command="{x:Bind ViewModel.EditPropertiesCommand}"
                             Content="{l:Str Key=Properties_Edit}"
                             Style="{StaticResource PanelButtonStyle}" />
+                    </StackPanel>
+                </ScrollViewer>
+
+                <!-- Formulaire : un contrôle par champ ; une valeur changée est écrite dans le document. -->
+                <ScrollViewer
+                    x:Name="FormPanel"
+                    Grid.Row="1"
+                    Style="{StaticResource PanelScrollerStyle}">
+                    <StackPanel Style="{StaticResource PropertiesPanelStyle}">
+                        <TextBlock
+                            Style="{StaticResource PanelHintStyle}"
+                            Text="{l:Str Key=Form_None}"
+                            Visibility="{x:Bind ui:UiHelpers.CollapsedIf(ViewModel.HasFormFields), Mode=OneWay}" />
+                        <ItemsRepeater ItemsSource="{x:Bind ViewModel.FormFields}">
+                            <ItemsRepeater.Layout>
+                                <StackLayout Spacing="{StaticResource FormFieldSpacing}" />
+                            </ItemsRepeater.Layout>
+                            <ItemsRepeater.ItemTemplate>
+                                <views:FormFieldTemplateSelector>
+                                    <views:FormFieldTemplateSelector.TextTemplate>
+                                        <DataTemplate x:DataType="vm:FormFieldViewModel">
+                                            <TextBox
+                                                AcceptsReturn="{x:Bind IsMultiline}"
+                                                GotFocus="{x:Bind Reveal}"
+                                                Header="{x:Bind Label}"
+                                                IsEnabled="{x:Bind IsEnabled, Mode=OneWay}"
+                                                MaxLength="{x:Bind MaxLength}"
+                                                Style="{StaticResource FormTextBoxStyle}"
+                                                Text="{x:Bind Text, Mode=TwoWay}" />
+                                        </DataTemplate>
+                                    </views:FormFieldTemplateSelector.TextTemplate>
+                                    <views:FormFieldTemplateSelector.CheckBoxTemplate>
+                                        <DataTemplate x:DataType="vm:FormFieldViewModel">
+                                            <CheckBox
+                                                Content="{x:Bind Label}"
+                                                GotFocus="{x:Bind Reveal}"
+                                                IsChecked="{x:Bind IsChecked, Mode=TwoWay}"
+                                                IsEnabled="{x:Bind IsEnabled, Mode=OneWay}" />
+                                        </DataTemplate>
+                                    </views:FormFieldTemplateSelector.CheckBoxTemplate>
+                                    <views:FormFieldTemplateSelector.ChoiceTemplate>
+                                        <DataTemplate x:DataType="vm:FormFieldViewModel">
+                                            <ComboBox
+                                                GotFocus="{x:Bind Reveal}"
+                                                Header="{x:Bind Label}"
+                                                IsEnabled="{x:Bind IsEnabled, Mode=OneWay}"
+                                                ItemsSource="{x:Bind Choices, Mode=OneWay}"
+                                                SelectedIndex="{x:Bind SelectedIndex, Mode=TwoWay}"
+                                                Style="{StaticResource FormComboBoxStyle}" />
+                                        </DataTemplate>
+                                    </views:FormFieldTemplateSelector.ChoiceTemplate>
+                                    <views:FormFieldTemplateSelector.RadioTemplate>
+                                        <DataTemplate x:DataType="vm:FormFieldViewModel">
+                                            <RadioButtons
+                                                GotFocus="{x:Bind Reveal}"
+                                                Header="{x:Bind Label}"
+                                                IsEnabled="{x:Bind IsEnabled, Mode=OneWay}"
+                                                ItemsSource="{x:Bind Choices, Mode=OneWay}"
+                                                SelectedIndex="{x:Bind SelectedIndex, Mode=TwoWay}" />
+                                        </DataTemplate>
+                                    </views:FormFieldTemplateSelector.RadioTemplate>
+                                </views:FormFieldTemplateSelector>
+                            </ItemsRepeater.ItemTemplate>
+                        </ItemsRepeater>
                     </StackPanel>
                 </ScrollViewer>
             </Grid>

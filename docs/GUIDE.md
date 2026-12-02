@@ -45,6 +45,7 @@ Le rail d'icônes, à gauche, ouvre un volet ; un second clic sur la même icôn
 | **Plan** | signets du document (chapitres) ; un clic montre la page |
 | **Recherche** | occurrences du texte cherché, avec un extrait ; un clic montre la page |
 | **Propriétés** | titre, auteur, sujet, mots-clés, nombre de pages, taille, emplacement, droits de modification et de copie ; **Modifier les propriétés…** (`Ctrl+D`) |
+| **Formulaire** | les champs à remplir du document (voir plus bas) |
 
 ## Rechercher
 
@@ -136,6 +137,12 @@ Comme au marqueur ou au stylo sur du papier. Ce sont des annotations, que Chrome
 
 Les soulignements ondulés d'Acrobat se recolorent et se suppriment de la même façon. Chaque marque s'annule avec `Ctrl+Z`, et rien n'est écrit sur le disque avant **Enregistrer**.
 
+## Remplir un formulaire
+
+Le volet **Formulaire** (rail de gauche) liste les champs du document : zones de texte, cases à cocher, listes, boutons radio. Remplissez-les là : chaque valeur est écrite dans le document dès que vous quittez le champ (ou cochez, ou choisissez), et le champ concerné est montré sur sa page. La valeur apparaît sur la page, à l'identique dans Chrome, Edge, Acrobat et à l'impression.
+
+`Ctrl+Z` annule la dernière valeur, et rien n'est écrit sur le disque avant **Enregistrer**. Les champs que l'auteur a figés, les signatures et les champs « mot de passe » ne se remplissent pas ici.
+
 ## Notes
 
 Le « post-it » d'Acrobat : une petite feuille jaune posée sur la page, qui garde un commentaire. Chrome, Edge, Firefox et Acrobat les affichent aussi.
@@ -176,4 +183,4 @@ Certains documents s'affichent sans pouvoir être modifiés (un bandeau l'indiqu
 
 ## Limites actuelles
 
-Quai PDF est un lecteur / éditeur **de base**. Pas encore d'autres annotations que les zones de texte, le surlignage, le soulignement et le texte barré (dessin, tampons…), de saisie dans les formulaires, de signature ni de modification du texte des pages.
+Quai PDF est un lecteur / éditeur **de base**. Pas encore d'autres annotations que les zones de texte, les notes, le surlignage, le soulignement et le texte barré (dessin, tampons…), de signature ni de modification du texte des pages.

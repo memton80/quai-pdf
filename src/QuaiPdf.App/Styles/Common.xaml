@@ -634,6 +634,19 @@
     </Style>
 
     <!-- Accueil : défile si la fenêtre est trop basse pour la liste des documents récents. -->
+    <!-- Volet « Formulaire » : un contrôle par champ, sur toute la largeur du volet. -->
+    <x:Double x:Key="FormFieldSpacing">16</x:Double>
+
+    <Style x:Key="FormTextBoxStyle" TargetType="TextBox">
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+        <Setter Property="MaxHeight" Value="200" />
+    </Style>
+
+    <Style x:Key="FormComboBoxStyle" TargetType="ComboBox">
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+    </Style>
+
     <!-- Lien de la barre d'état (« Annuler » pendant la reconnaissance du texte). -->
     <Style x:Key="StatusLinkButtonStyle" TargetType="HyperlinkButton">
         <Setter Property="Padding" Value="6,0" />
