@@ -28,6 +28,8 @@ Un point à côté du nom d'un onglet signale des modifications non enregistrée
 | Zoom avant / arrière | `Ctrl+Plus` / `Ctrl+Moins`, `Ctrl+molette`, curseur ou menu du zoom de la barre d'état |
 | Taille réelle | `Ctrl+0` |
 | Ajuster à la largeur | bouton à gauche du curseur du zoom, ou menu du zoom |
+| Page entière | menu du zoom : la page affichée tient tout entière à l'écran |
+| Plein écran | `F11`, ou menu du zoom ; `F11` ou `Échap` pour revenir |
 
 Un clic sur un **lien** le suit : un renvoi ou une entrée de sommaire montre la page visée ; un lien web ou une adresse de courriel s'ouvre dans votre navigateur ou votre messagerie, après confirmation (Quai PDF affiche l'adresse avant de l'ouvrir). Les adresses écrites en clair dans le texte (« https://… », « www.… ») sont aussi des liens. Un PDF ne peut jamais lancer un programme ni ouvrir un fichier de votre ordinateur. Pour sélectionner le texte d'un lien, appuyez dessus puis faites glisser.
 

@@ -32,7 +32,7 @@ public sealed partial class DocumentViewModel : ObservableObject, IDisposable
     // Zoom maximal choisi automatiquement à l'ouverture (« ajuster à la largeur » sur un grand écran).
     private const double MaxOpeningZoom = 1.5;
 
-    // Marges autour des pages dans la zone de lecture (voir PagePadding dans l'application).
+    // Marges autour des pages dans la zone de lecture, en largeur comme en hauteur (ReaderPadding dans l'application).
     private const double ViewportMargin = 48;
 
     private static readonly double[] ZoomSteps = [0.1, 0.25, 0.33, 0.5, 0.67, 0.75, 0.9, 1, 1.1, 1.25, 1.5, 1.75, 2, 2.5, 3, 4, 5];
@@ -185,6 +185,9 @@ public sealed partial class DocumentViewModel : ObservableObject, IDisposable
             }
         }
     }
+
+    /// <summary>Hauteur de la zone de lecture (renseignée par la vue) : sert à « Page entière ».</summary>
+    public double ViewportHeight { get; set; }
 
     /// <summary>Page visible (à partir de 1), mise à jour par la vue au défilement.</summary>
     [ObservableProperty]
@@ -472,6 +475,16 @@ public sealed partial class DocumentViewModel : ObservableObject, IDisposable
     private void FitWidth()
     {
         if (FitWidthZoom() is { } zoom)
+        {
+            Zoom = zoom;
+        }
+    }
+
+    /// <summary>« Page entière » : la page visible tient tout entière dans la zone de lecture.</summary>
+    [RelayCommand(CanExecute = nameof(HasDocument))]
+    private void FitPage()
+    {
+        if (FitPageZoom() is { } zoom)
         {
             Zoom = zoom;
         }
@@ -923,6 +936,19 @@ public sealed partial class DocumentViewModel : ObservableObject, IDisposable
         return widest > 0 ? Math.Clamp((ViewportWidth - ViewportMargin) / widest, MinZoom, MaxZoom) : null;
     }
 
+    private double? FitPageZoom()
+    {
+        if (Pages.Count == 0 || ViewportWidth <= ViewportMargin || ViewportHeight <= ViewportMargin)
+        {
+            return null;
+        }
+
+        var size = Pages[Math.Clamp(CurrentPageNumber, 1, Pages.Count) - 1].Size;
+        return size.Width > 0 && size.Height > 0
+            ? Math.Clamp(Math.Min((ViewportWidth - ViewportMargin) / size.Width, (ViewportHeight - ViewportMargin) / size.Height), MinZoom, MaxZoom)
+            : null;
+    }
+
     private async Task ReportAsync(string titleKey, Exception ex)
     {
         _logger.LogError(ex, "Opération sur le document en échec");
@@ -965,6 +991,7 @@ public sealed partial class DocumentViewModel : ObservableObject, IDisposable
         ZoomOutCommand.NotifyCanExecuteChanged();
         ActualSizeCommand.NotifyCanExecuteChanged();
         FitWidthCommand.NotifyCanExecuteChanged();
+        FitPageCommand.NotifyCanExecuteChanged();
         PreviousPageCommand.NotifyCanExecuteChanged();
         NextPageCommand.NotifyCanExecuteChanged();
         CopyTextCommand.NotifyCanExecuteChanged();

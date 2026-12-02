@@ -754,7 +754,12 @@
                     <DropDownButton.Flyout>
                         <MenuFlyout Placement="TopEdgeAlignedRight">
                             <MenuFlyoutItem Command="{x:Bind ViewModel.FitWidthCommand}" Text="{l:Str Key=Zoom_FitWidth}" />
+                            <MenuFlyoutItem Command="{x:Bind ViewModel.FitPageCommand}" Text="{l:Str Key=Zoom_FitPage}" />
                             <MenuFlyoutItem Command="{x:Bind ViewModel.ActualSizeCommand}" Text="{l:Str Key=Zoom_ActualSize}" />
+                            <MenuFlyoutItem
+                                Click="OnFullScreenClick"
+                                KeyboardAcceleratorTextOverride="F11"
+                                Text="{l:Str Key=Zoom_FullScreen}" />
                             <MenuFlyoutSeparator />
                             <MenuFlyoutItem
                                 Click="OnZoomPresetClick"

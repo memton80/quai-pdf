@@ -110,7 +110,11 @@ public sealed partial class DocumentView : UserControl
         ViewModel.PropertyChanged += OnViewModelPropertyChanged;
         Settings.PropertyChanged += OnSettingsPropertyChanged;
 
-        Scroller.SizeChanged += (_, e) => ViewModel.ViewportWidth = e.NewSize.Width;
+        Scroller.SizeChanged += (_, e) =>
+        {
+            ViewModel.ViewportHeight = e.NewSize.Height;
+            ViewModel.ViewportWidth = e.NewSize.Width;
+        };
         Scroller.AddHandler(PointerWheelChangedEvent, new PointerEventHandler(OnScrollerPointerWheelChanged), handledEventsToo: true);
         ShowPanel(Settings.SidePanel);
     }
@@ -361,6 +365,8 @@ public sealed partial class DocumentView : UserControl
 
     private void OnZoomPresetClick(object sender, RoutedEventArgs e) =>
         ViewModel.Zoom = UiHelpers.ParseZoom((sender as FrameworkElement)?.Tag);
+
+    private void OnFullScreenClick(object sender, RoutedEventArgs e) => App.Current.MainWindow?.ToggleFullScreen();
 
     private async void OnSettingsClick(object sender, RoutedEventArgs e)
     {

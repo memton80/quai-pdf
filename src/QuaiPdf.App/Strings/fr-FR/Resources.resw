@@ -696,4 +696,10 @@
   <data name="Settings_RecentFilesDescription" xml:space="preserve">
     <value>Garde sur cet ordinateur la liste des derniers documents ouverts et la page où chacun a été laissé, pour les rouvrir à cet endroit. Coupé, la liste est effacée.</value>
   </data>
+  <data name="Zoom_FitPage" xml:space="preserve">
+    <value>Page entière</value>
+  </data>
+  <data name="Zoom_FullScreen" xml:space="preserve">
+    <value>Plein écran</value>
+  </data>
 </root>

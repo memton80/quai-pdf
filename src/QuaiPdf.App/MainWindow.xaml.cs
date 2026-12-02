@@ -281,6 +281,17 @@ public sealed partial class MainWindow : Window
         AddAction(VirtualKey.Tab, VirtualKeyModifiers.Control | VirtualKeyModifiers.Shift, Workspace.SelectPrevious);
         AddAction(VirtualKey.PageDown, VirtualKeyModifiers.Control, Workspace.SelectNext);
         AddAction(VirtualKey.PageUp, VirtualKeyModifiers.Control, Workspace.SelectPrevious);
+        AddAction(VirtualKey.F11, VirtualKeyModifiers.None, ToggleFullScreen);
+
+        // Échap quitte le plein écran, quand rien d'autre ne l'a pris (sélection, outil, éditeur…).
+        RootGrid.KeyDown += (_, e) =>
+        {
+            if (e.Key == VirtualKey.Escape && IsFullScreen)
+            {
+                ToggleFullScreen();
+                e.Handled = true;
+            }
+        };
 
         void Add(VirtualKey key, VirtualKeyModifiers modifiers, Func<ICommand> command, bool textInput = true) =>
             AddAction(key, modifiers, () =>
@@ -393,6 +404,16 @@ public sealed partial class MainWindow : Window
 
         _closeAllowed = true;
         Close();
+    }
+
+    /// <summary>La fenêtre occupe tout l'écran, sans barre des tâches (F11).</summary>
+    internal bool IsFullScreen => AppWindow.Presenter.Kind == AppWindowPresenterKind.FullScreen;
+
+    /// <summary>Plein écran (F11, menu du zoom) : le document occupe tout l'écran ; F11 ou Échap pour revenir.</summary>
+    internal void ToggleFullScreen()
+    {
+        AppWindow.SetPresenter(IsFullScreen ? AppWindowPresenterKind.Overlapped : AppWindowPresenterKind.FullScreen);
+        UpdateTitleBarInsets();
     }
 
     /// <summary>Fenêtre ramenée au premier plan (restaurée si elle était réduite).</summary>

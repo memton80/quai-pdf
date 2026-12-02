@@ -54,6 +54,25 @@ public sealed class DocumentViewModelTests : IDisposable
     }
 
     [Fact]
+    public async Task FitPage_FitsVisiblePageInBothDirections()
+    {
+        await _document.OpenFileAsync(Write("a.pdf", SamplePdf.Create(3)));
+        var page = _document.Pages[1].Size;
+        _document.ViewportWidth = 48 + (page.Width * 4);
+
+        // Zone très large : c'est la hauteur qui limite.
+        _document.ViewportHeight = 48 + (page.Height / 2);
+        _document.GoToPage(2);
+        _document.FitPageCommand.Execute(null);
+        Assert.Equal(0.5, _document.Zoom, 3);
+
+        // Zone très haute : c'est la largeur qui limite.
+        _document.ViewportHeight = 48 + (page.Height * 10);
+        _document.FitPageCommand.Execute(null);
+        Assert.Equal(4, _document.Zoom, 3);
+    }
+
+    [Fact]
     public async Task Open_UnreadableFile_ShowsErrorAndKeepsNothing()
     {
         var path = Write("faux.pdf", "pas un pdf"u8.ToArray());
