@@ -222,9 +222,18 @@ public sealed partial class WorkspaceViewModel : ObservableObject, IDisposable
         CloseSelectedCommand.NotifyCanExecuteChanged();
     }
 
-    private void Subscribe(DocumentViewModel document) => document.PropertyChanged += OnDocumentPropertyChanged;
+    private void Subscribe(DocumentViewModel document)
+    {
+        document.PropertyChanged += OnDocumentPropertyChanged;
+        document.IsOpenElsewhere = path => Documents.Any(d =>
+            !ReferenceEquals(d, document) && string.Equals(d.FilePath, path, StringComparison.OrdinalIgnoreCase));
+    }
 
-    private void Unsubscribe(DocumentViewModel document) => document.PropertyChanged -= OnDocumentPropertyChanged;
+    private void Unsubscribe(DocumentViewModel document)
+    {
+        document.PropertyChanged -= OnDocumentPropertyChanged;
+        document.IsOpenElsewhere = null;
+    }
 
     private void OnDocumentPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {

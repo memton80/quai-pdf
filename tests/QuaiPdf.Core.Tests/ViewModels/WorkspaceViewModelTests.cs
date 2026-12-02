@@ -249,6 +249,37 @@ public sealed class WorkspaceViewModelTests : IDisposable
         Assert.Contains(nameof(WorkspaceViewModel.WindowTitle), changes);
     }
 
+    [Fact]
+    public async Task SaveAs_OntoFileOpenInAnotherTab_IsRefused()
+    {
+        var a = Write("a.pdf", 2);
+        var b = Write("b.pdf", 3);
+        await _workspace.OpenFileAsync(a);
+        await _workspace.OpenFileAsync(b);
+        var second = _workspace.Selected;
+        _files.SavePath = a;
+
+        await second.SaveAsCommand.ExecuteAsync(null);
+
+        Assert.Equal("Error_OpenInOtherTab:a.pdf", Assert.Single(_dialogs.Errors).Message);
+        Assert.Equal(b, second.FilePath);
+        Assert.Equal(2, QuaiPdf.Core.Pdf.PdfOperations.PageCount(File.ReadAllBytes(a)));
+    }
+
+    [Fact]
+    public async Task SaveAs_OntoItsOwnFile_IsAllowed()
+    {
+        var a = Write("a.pdf", 2);
+        await _workspace.OpenFileAsync(a);
+        await _workspace.OpenFileAsync(Write("b.pdf", 3));
+        var first = _workspace.Documents[0];
+        _files.SavePath = a;
+
+        await first.SaveAsCommand.ExecuteAsync(null);
+
+        Assert.Empty(_dialogs.Errors);
+    }
+
     private string Write(string name, int pages)
     {
         var path = _temp.File(name);

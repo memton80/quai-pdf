@@ -329,6 +329,57 @@ public sealed class DocumentViewModelTests : IDisposable
     }
 
     [Fact]
+    public async Task Save_FileChangedByAnotherProgram_AsksBeforeReplacing()
+    {
+        var path = await OpenSampleAsync(3);
+        await _document.RotateRightCommand.ExecuteAsync(null);
+        var other = SamplePdf.Create(5);
+        File.WriteAllBytes(path, other);
+        File.SetLastWriteTimeUtc(path, DateTime.UtcNow.AddMinutes(1));
+        _dialogs.ConfirmAnswer = false;
+
+        await _document.SaveCommand.ExecuteAsync(null);
+
+        var question = Assert.Single(_dialogs.Confirmations);
+        Assert.Equal(("ChangedOnDisk_Title", "ChangedOnDisk_Message:doc.pdf", true), question);
+        Assert.True(_document.IsModified);
+        Assert.Equal(other, File.ReadAllBytes(path));
+
+        _dialogs.ConfirmAnswer = true;
+        await _document.SaveCommand.ExecuteAsync(null);
+
+        Assert.False(_document.IsModified);
+        Assert.Equal(3, PdfOperations.PageCount(File.ReadAllBytes(path)));
+    }
+
+    [Fact]
+    public async Task Save_AfterOwnSave_DoesNotAsk()
+    {
+        await OpenSampleAsync(2);
+        await _document.RotateRightCommand.ExecuteAsync(null);
+        await _document.SaveCommand.ExecuteAsync(null);
+        await _document.RotateRightCommand.ExecuteAsync(null);
+
+        await _document.SaveCommand.ExecuteAsync(null);
+
+        Assert.Empty(_dialogs.Confirmations);
+        Assert.False(_document.IsModified);
+    }
+
+    [Fact]
+    public async Task Save_FileDeletedMeanwhile_WritesItAgain()
+    {
+        var path = await OpenSampleAsync(2);
+        await _document.RotateRightCommand.ExecuteAsync(null);
+        File.Delete(path);
+
+        await _document.SaveCommand.ExecuteAsync(null);
+
+        Assert.Empty(_dialogs.Confirmations);
+        Assert.Equal([90, 0], PdfOperations.PageRotations(File.ReadAllBytes(path)));
+    }
+
+    [Fact]
     public async Task UndoAfterSave_MarksModifiedAgain()
     {
         await OpenSampleAsync(2);

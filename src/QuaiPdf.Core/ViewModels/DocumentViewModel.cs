@@ -48,6 +48,9 @@ public sealed partial class DocumentViewModel : ObservableObject, IDisposable
     // Contenu tel qu'il est sur le disque : comparé au contenu affiché pour savoir s'il reste à enregistrer.
     private byte[]? _savedContent;
 
+    // Date et taille du fichier quand Quai PDF l'a lu ou écrit : un autre programme l'a-t-il changé depuis ?
+    private FileStamp? _diskStamp;
+
     // Largeur de la zone de lecture, et « ajuster à la largeur » de l'ouverture en attente de cette largeur (à la
     // première ouverture, la zone de lecture, masquée sans document, n'a pas encore de taille).
     private double _viewportWidth;
@@ -99,6 +102,12 @@ public sealed partial class DocumentViewModel : ObservableObject, IDisposable
 
     /// <summary>Pages sélectionnées dans les vignettes (indices croissants).</summary>
     public IReadOnlyList<int> SelectedIndices { get; private set; } = [];
+
+    /// <summary>
+    /// Dit si un fichier est ouvert dans un autre onglet (renseigné par les onglets) : on n'y enregistre pas, les deux
+    /// onglets se remplaceraient l'un l'autre.
+    /// </summary>
+    public Func<string, bool>? IsOpenElsewhere { get; set; }
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(FileName), nameof(WindowTitle), nameof(TabTitle), nameof(TabToolTip))]
@@ -394,7 +403,7 @@ public sealed partial class DocumentViewModel : ObservableObject, IDisposable
         var pages = TargetIndices;
         var suggested = _strings.Format("Document_ExtractFileName", Path.GetFileNameWithoutExtension(FileName));
         var path = await _files.PickSaveLocationAsync(suggested, Path.GetDirectoryName(FilePath));
-        if (path is null)
+        if (path is null || !await CanWriteToAsync(path, "Error_ExtractTitle"))
         {
             return;
         }
@@ -533,8 +542,10 @@ public sealed partial class DocumentViewModel : ObservableObject, IDisposable
     {
         var name = Path.GetFileName(path);
         byte[] content;
+        FileStamp? stamp;
         try
         {
+            stamp = FileStamp.Of(path);
             content = await File.ReadAllBytesAsync(path);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
@@ -580,6 +591,7 @@ public sealed partial class DocumentViewModel : ObservableObject, IDisposable
         Editability = editability;
         HasDocument = true;
         _savedContent = content;
+        _diskStamp = stamp;
         Show(content, rendered, [], scrollTo: 0);
         if (FitWidthZoom() is { } zoom)
         {
@@ -745,7 +757,41 @@ public sealed partial class DocumentViewModel : ObservableObject, IDisposable
         }
 
         var path = await _files.PickSaveLocationAsync(FileName, Path.GetDirectoryName(FilePath));
-        return path is not null && await WriteAsync(path);
+        return path is not null && await CanWriteToAsync(path, "Error_SaveTitle") && await WriteAsync(path);
+    }
+
+    /// <summary>Un fichier ouvert dans un autre onglet ne reçoit pas ce document (ni une extraction).</summary>
+    private async Task<bool> CanWriteToAsync(string path, string titleKey)
+    {
+        var full = Path.GetFullPath(path);
+        if (IsOpenElsewhere?.Invoke(full) != true)
+        {
+            return true;
+        }
+
+        await _dialogs.ShowErrorAsync(_strings.Get(titleKey), _strings.Format("Error_OpenInOtherTab", Path.GetFileName(full)));
+        return false;
+    }
+
+    /// <summary>
+    /// Avant de remplacer le fichier ouvert : s'il a changé sur le disque depuis que Quai PDF l'a lu ou écrit (autre
+    /// programme, synchronisation), on demande avant d'écraser ces changements.
+    /// </summary>
+    private async Task<bool> ConfirmOverwriteAsync(string path)
+    {
+        if (_diskStamp is not { } known || FilePath is null
+            || !string.Equals(Path.GetFullPath(path), FilePath, StringComparison.OrdinalIgnoreCase)
+            || FileStamp.Of(path) is not { } current || current == known)
+        {
+            return true;
+        }
+
+        _logger.LogInformation("Fichier changé sur le disque depuis son ouverture ({File})", FileName);
+        return await _dialogs.ConfirmAsync(
+            _strings.Get("ChangedOnDisk_Title"),
+            _strings.Format("ChangedOnDisk_Message", FileName),
+            _strings.Get("ChangedOnDisk_Replace"),
+            isDestructive: true);
     }
 
     private async Task<bool> WriteAsync(string path)
@@ -756,12 +802,18 @@ public sealed partial class DocumentViewModel : ObservableObject, IDisposable
             return false;
         }
 
+        if (!await ConfirmOverwriteAsync(path))
+        {
+            return false;
+        }
+
         var wasBusy = IsBusy;
         IsBusy = true;
         try
         {
             await Task.Run(() => AtomicFile.Write(path, content));
             _savedContent = content;
+            _diskStamp = FileStamp.Of(path);
             FilePath = Path.GetFullPath(path);
             IsModified = false;
             _logger.LogInformation("Document enregistré ({File})", FileName);
@@ -842,6 +894,7 @@ public sealed partial class DocumentViewModel : ObservableObject, IDisposable
         Rendered = null;
         Content = null;
         _savedContent = null;
+        _diskStamp = null;
         Password = null;
         Pages.Clear();
         SelectedIndices = [];
@@ -916,5 +969,23 @@ public sealed partial class DocumentViewModel : ObservableObject, IDisposable
         DeleteSelectedTextBoxCommand.NotifyCanExecuteChanged();
         RefreshHighlightCommands();
         RefreshTargetCommands();
+    }
+}
+
+/// <summary>Date de dernière écriture et taille d'un fichier : changent quand un autre programme le réécrit.</summary>
+internal readonly record struct FileStamp(DateTime LastWriteUtc, long Length)
+{
+    /// <summary>État actuel du fichier, ou <c>null</c> s'il n'existe pas ou ne se lit pas.</summary>
+    public static FileStamp? Of(string path)
+    {
+        try
+        {
+            var info = new FileInfo(path);
+            return info.Exists ? new FileStamp(info.LastWriteTimeUtc, info.Length) : null;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
+        {
+            return null;
+        }
     }
 }

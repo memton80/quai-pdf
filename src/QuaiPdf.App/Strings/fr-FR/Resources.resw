@@ -654,4 +654,16 @@
   <data name="Status_HighlightTool" xml:space="preserve">
     <value>Balayez le texte à surligner ; Échap pour arrêter</value>
   </data>
+  <data name="ChangedOnDisk_Title" xml:space="preserve">
+    <value>Fichier modifié par un autre programme</value>
+  </data>
+  <data name="ChangedOnDisk_Message" xml:space="preserve">
+    <value>« {0} » a été modifié par un autre programme depuis que Quai PDF l'a ouvert. Le remplacer par le document affiché ? Les changements faits par l'autre programme seront perdus.</value>
+  </data>
+  <data name="ChangedOnDisk_Replace" xml:space="preserve">
+    <value>Remplacer</value>
+  </data>
+  <data name="Error_OpenInOtherTab" xml:space="preserve">
+    <value>« {0} » est ouvert dans un autre onglet. Fermez cet onglet, ou choisissez un autre nom.</value>
+  </data>
 </root>

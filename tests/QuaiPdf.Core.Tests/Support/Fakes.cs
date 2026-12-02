@@ -80,7 +80,16 @@ public sealed class FakeDialogs : IDialogService
 
     public Func<MetadataEditorViewModel, bool>? EditMetadata { get; set; }
 
-    public Task<bool> ConfirmAsync(string title, string message, string confirmText, bool isDestructive = false) => Task.FromResult(true);
+    /// <summary>Réponse aux demandes de confirmation (oui par défaut).</summary>
+    public bool ConfirmAnswer { get; set; } = true;
+
+    public List<(string Title, string Message, bool IsDestructive)> Confirmations { get; } = [];
+
+    public Task<bool> ConfirmAsync(string title, string message, string confirmText, bool isDestructive = false)
+    {
+        Confirmations.Add((title, message, isDestructive));
+        return Task.FromResult(ConfirmAnswer);
+    }
 
     public Task ShowErrorAsync(string title, string message)
     {
