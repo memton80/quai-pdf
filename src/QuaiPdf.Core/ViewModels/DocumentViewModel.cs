@@ -910,6 +910,7 @@ public sealed partial class DocumentViewModel : ObservableObject, IDisposable
         ForgetSearch();
         IsTextToolActive = false;
         IsHighlightToolActive = false;
+        IsNoteToolActive = false;
         ResetText();
         _history.Clear();
         _fitWidthPending = false;

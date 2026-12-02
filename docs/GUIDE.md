@@ -130,6 +130,19 @@ Comme au marqueur ou au stylo sur du papier. Ce sont des annotations, que Chrome
 
 Les soulignements ondulés d'Acrobat se recolorent et se suppriment de la même façon. Chaque marque s'annule avec `Ctrl+Z`, et rien n'est écrit sur le disque avant **Enregistrer**.
 
+## Notes
+
+Le « post-it » d'Acrobat : une petite feuille jaune posée sur la page, qui garde un commentaire. Chrome, Edge, Firefox et Acrobat les affichent aussi.
+
+| Action | Comment |
+|---|---|
+| Poser une note | bouton **Note**, puis un clic sur la page ; tapez le texte (`Entrée` va à la ligne), puis **Enregistrer** |
+| Lire, modifier | un clic sur la note (sans outil choisi) |
+| Supprimer | un clic sur la note, puis **Supprimer la note** (ou videz son texte) |
+| Quitter l'outil **Note** | `Échap`, ou un clic sur **Note** |
+
+Les notes ajoutées dans Acrobat, Edge ou Firefox s'ouvrent de la même façon ; celles que leur auteur a verrouillées, et toutes celles d'un document en lecture seule, se lisent sans se modifier.
+
 ## Mises à jour
 
 Quand une nouvelle version est publiée, un bandeau l'annonce en haut de la fenêtre. **Mettre à jour** :
@@ -157,4 +170,4 @@ Certains documents s'affichent sans pouvoir être modifiés (un bandeau l'indiqu
 
 ## Limites actuelles
 
-Quai PDF est un lecteur / éditeur **de base**. Pas encore de reconnaissance du texte des pages scannées, d'autres annotations que les zones de texte, le surlignage, le soulignement et le texte barré (dessin, notes…), de saisie dans les formulaires, de signature ni de modification du texte des pages.
+Quai PDF est un lecteur / éditeur **de base**. Pas encore de reconnaissance du texte des pages scannées, d'autres annotations que les zones de texte, le surlignage, le soulignement et le texte barré (dessin, tampons…), de saisie dans les formulaires, de signature ni de modification du texte des pages.

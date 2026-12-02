@@ -178,6 +178,19 @@
                         </DropDownButton.Flyout>
                     </DropDownButton>
 
+                    <!-- Notes : l'outil en pose une d'un clic ; un clic sur une note l'ouvre. -->
+                    <ToggleButton
+                        AutomationProperties.Name="{l:Str Key=Toolbar_NoteTool}"
+                        IsChecked="{x:Bind ViewModel.IsNoteToolActive, Mode=TwoWay}"
+                        IsEnabled="{x:Bind ViewModel.CanEdit, Mode=OneWay}"
+                        Style="{StaticResource ToolbarToggleButtonStyle}"
+                        ToolTipService.ToolTip="{l:Str Key=Toolbar_NoteToolTooltip}">
+                        <StackPanel Style="{StaticResource ToolbarButtonContentStyle}">
+                            <FontIcon Glyph="&#xE90A;" Style="{StaticResource ToolbarIconStyle}" />
+                            <TextBlock Text="{l:Str Key=Toolbar_NoteTool}" />
+                        </StackPanel>
+                    </ToggleButton>
+
                     <!--
                         Annotations de texte : l'outil (surligner, souligner ou barrer), puis la sorte et la couleur (et la
                         suppression de celle qui est choisie).
@@ -752,6 +765,11 @@
                     Style="{StaticResource StatusTextStyle}"
                     Text="{l:Str Key=Status_TextTool}"
                     Visibility="{x:Bind ui:UiHelpers.VisibleIf(ViewModel.IsTextToolActive), Mode=OneWay}" />
+                <Rectangle Style="{StaticResource StatusSeparatorStyle}" Visibility="{x:Bind ui:UiHelpers.VisibleIf(ViewModel.IsNoteToolActive), Mode=OneWay}" />
+                <TextBlock
+                    Style="{StaticResource StatusTextStyle}"
+                    Text="{l:Str Key=Status_NoteTool}"
+                    Visibility="{x:Bind ui:UiHelpers.VisibleIf(ViewModel.IsNoteToolActive), Mode=OneWay}" />
                 <Rectangle Style="{StaticResource StatusSeparatorStyle}" Visibility="{x:Bind ui:UiHelpers.VisibleIf(ViewModel.IsHighlightToolActive), Mode=OneWay}" />
                 <TextBlock
                     Style="{StaticResource StatusTextStyle}"

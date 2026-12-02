@@ -84,6 +84,54 @@ public sealed partial class PdfTextPage
             CanDelete: !readOnly && !locked);
     }
 
+    /// <summary>Notes visibles de la page (annotations <c>/Text</c>), avec l'icône affichée et leur texte.</summary>
+    public IReadOnlyList<PdfNote> Notes()
+    {
+        lock (Gate)
+        {
+            if (_owner.IsDisposed || _page == IntPtr.Zero)
+            {
+                return [];
+            }
+
+            var notes = new List<PdfNote>();
+            var count = FPDFPage_GetAnnotCount(_page);
+            for (var index = 0; index < count; index++)
+            {
+                var annotation = FPDFPage_GetAnnot(_page, index);
+                if (annotation == IntPtr.Zero)
+                {
+                    continue;
+                }
+
+                try
+                {
+                    var flags = FPDFAnnot_GetFlags(annotation);
+                    if (FPDFAnnot_GetSubtype(annotation) == AnnotText
+                        && (flags & (PdfTextBoxes.FlagHidden | PdfTextBoxes.FlagNoView)) == 0
+                        && FPDFAnnot_GetRect(annotation, out var rect)
+                        && ToDevice(rect.Left, rect.Top, out var x1, out var y1)
+                        && ToDevice(rect.Right, rect.Bottom, out var x2, out var y2))
+                    {
+                        var area = new PdfRect(Math.Min(x1, x2), Math.Min(y1, y2), Math.Abs(x2 - x1), Math.Abs(y2 - y1));
+                        notes.Add(new PdfNote(
+                            Index,
+                            index,
+                            area,
+                            PdfNotes.Clean(StringValue(annotation, "Contents")),
+                            CanEdit: (flags & (PdfTextBoxes.FlagReadOnly | PdfTextBoxes.FlagLocked | PdfTextBoxes.FlagLockedContents)) == 0));
+                    }
+                }
+                finally
+                {
+                    FPDFPage_CloseAnnot(annotation);
+                }
+            }
+
+            return notes;
+        }
+    }
+
     private static string StringValue(IntPtr annotation, string key)
     {
         var size = (int)Math.Min(FPDFAnnot_GetStringValue(annotation, key, null, new CULong(0)).Value, 1024 * 1024);

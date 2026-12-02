@@ -566,6 +566,23 @@ public sealed partial class DocumentView : UserControl
             return;
         }
 
+        // Outil « Note » : un clic pose une note ; sans outil, un clic sur une note l'ouvre.
+        if (ViewModel.IsNoteToolActive && ViewModel.CanEdit)
+        {
+            ViewModel.ClearTextSelection();
+            _ = AddNoteAsync(hit.Index, hit.Point);
+            e.Handled = true;
+            return;
+        }
+
+        if (!ViewModel.IsTextToolActive && ViewModel.NoteAt(hit.Index, hit.Point) is { } note)
+        {
+            ViewModel.ClearTextSelection();
+            _ = OpenNoteAsync(note);
+            e.Handled = true;
+            return;
+        }
+
         if (PressTextBox(hit.Index, hit.Point, e))
         {
             e.Handled = true;
@@ -659,6 +676,30 @@ public sealed partial class DocumentView : UserControl
         }
     }
 
+    private async Task AddNoteAsync(int page, PdfPoint point)
+    {
+        try
+        {
+            await ViewModel.AddNoteAsync(page, point);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Note non posée");
+        }
+    }
+
+    private async Task OpenNoteAsync(PdfNote note)
+    {
+        try
+        {
+            await ViewModel.OpenNoteAsync(note);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Note non ouverte");
+        }
+    }
+
     private async Task FollowLinkAsync(PdfLink link)
     {
         try
@@ -734,6 +775,10 @@ public sealed partial class DocumentView : UserControl
                 break;
             case VirtualKey.Escape when box is not null:
                 ViewModel.SelectTextBox(null);
+                e.Handled = true;
+                break;
+            case VirtualKey.Escape when ViewModel.IsNoteToolActive:
+                ViewModel.IsNoteToolActive = false;
                 e.Handled = true;
                 break;
             case VirtualKey.Escape when ViewModel.IsTextToolActive:
@@ -1277,12 +1322,14 @@ public sealed partial class DocumentView : UserControl
         if (ViewModel.HasDocument && PageUnder(e) is { } hit)
         {
             box = ViewModel.CanEdit ? ViewModel.TextBoxAt(hit.Index, hit.Point) : null;
-            var overLink = box is null && !ViewModel.IsTextToolActive && !ViewModel.IsHighlightToolActive
-                && ViewModel.LinkAt(hit.Index, hit.Point) is not null;
+            var tool = ViewModel.IsTextToolActive || ViewModel.IsHighlightToolActive || ViewModel.IsNoteToolActive;
+            var overLink = box is null && !tool
+                && (ViewModel.LinkAt(hit.Index, hit.Point) is not null || ViewModel.NoteAt(hit.Index, hit.Point) is not null);
             if (ElementOf(hit.Index) is Border { Child: TextPageSurface surface })
             {
                 surface.ShowCursor(box switch
                 {
+                    null when ViewModel.IsNoteToolActive => InputSystemCursorShape.Cross,
                     null when overLink => InputSystemCursorShape.Hand,
                     null => InputSystemCursorShape.IBeam,
                     { CanMove: true } when !ViewModel.IsTextToolActive => InputSystemCursorShape.SizeAll,

@@ -756,4 +756,25 @@
   <data name="Markup_StrikeOut" xml:space="preserve">
     <value>Barrer</value>
   </data>
+  <data name="Toolbar_NoteTool" xml:space="preserve">
+    <value>Note</value>
+  </data>
+  <data name="Toolbar_NoteToolTooltip" xml:space="preserve">
+    <value>Poser une note : choisissez l'outil, puis cliquez sur la page ; un clic sur une note l'ouvre</value>
+  </data>
+  <data name="Status_NoteTool" xml:space="preserve">
+    <value>Cliquez sur la page pour y poser une note ; Échap pour arrêter</value>
+  </data>
+  <data name="Note_Title" xml:space="preserve">
+    <value>Note</value>
+  </data>
+  <data name="Note_Placeholder" xml:space="preserve">
+    <value>Écrivez votre note</value>
+  </data>
+  <data name="Note_Save" xml:space="preserve">
+    <value>Enregistrer</value>
+  </data>
+  <data name="Note_Delete" xml:space="preserve">
+    <value>Supprimer la note</value>
+  </data>
 </root>

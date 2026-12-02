@@ -188,6 +188,9 @@ internal static class PdfiumNative
 
     // ----- Annotations, fpdf_annot.h -----
 
+    /// <summary>Sous-type <c>/Text</c>, la note (<c>FPDF_ANNOT_TEXT</c>).</summary>
+    public const int AnnotText = 1;
+
     /// <summary>Sous-type <c>/FreeText</c> (<c>FPDF_ANNOT_FREETEXT</c>).</summary>
     public const int AnnotFreeText = 3;
 

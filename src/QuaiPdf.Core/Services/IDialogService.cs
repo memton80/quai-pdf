@@ -10,6 +10,19 @@ public enum SaveChoice
     Cancel,
 }
 
+/// <summary>Ce que l'utilisateur a fait d'une note : rien, l'enregistrer (avec ce texte) ou la supprimer.</summary>
+public enum NoteAction
+{
+    Cancel,
+    Save,
+    Delete,
+}
+
+public sealed record NoteDialogResult(NoteAction Action, string Text)
+{
+    public static NoteDialogResult Cancelled { get; } = new(NoteAction.Cancel, string.Empty);
+}
+
 /// <summary>Boîtes de dialogue de l'application, vues depuis les view-models (implémentées par l'interface WinUI).</summary>
 public interface IDialogService
 {
@@ -23,6 +36,12 @@ public interface IDialogService
 
     /// <summary>Modifications non enregistrées : enregistrer, abandonner ou annuler l'action en cours.</summary>
     Task<SaveChoice> AskSaveChangesAsync(string fileName);
+
+    /// <summary>
+    /// Une note : son texte à lire et, si <paramref name="canEdit"/>, à écrire ou modifier ; <paramref name="canDelete"/>
+    /// propose aussi de la supprimer.
+    /// </summary>
+    Task<NoteDialogResult> EditNoteAsync(string text, bool canEdit, bool canDelete);
 
     /// <summary>Fiche des propriétés du document ; retourne vrai si l'utilisateur a validé.</summary>
     Task<bool> EditMetadataAsync(MetadataEditorViewModel editor);

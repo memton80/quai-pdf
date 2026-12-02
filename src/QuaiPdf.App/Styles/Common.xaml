@@ -729,6 +729,16 @@
     </Style>
 
     <!-- Formulaires des boîtes de dialogue. -->
+    <!-- Note : texte sur plusieurs lignes (Entrée va à la ligne). -->
+    <Style x:Key="NoteTextBoxStyle" TargetType="TextBox">
+        <Setter Property="AcceptsReturn" Value="True" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+        <Setter Property="MinWidth" Value="360" />
+        <Setter Property="MinHeight" Value="120" />
+        <Setter Property="MaxHeight" Value="320" />
+        <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Auto" />
+    </Style>
+
     <Style x:Key="DialogFormStyle" TargetType="StackPanel">
         <Setter Property="Spacing" Value="12" />
         <Setter Property="MinWidth" Value="360" />

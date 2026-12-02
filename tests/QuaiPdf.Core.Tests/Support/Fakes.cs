@@ -110,6 +110,17 @@ public sealed class FakeDialogs : IDialogService
     }
 
     public Task<bool> EditMetadataAsync(MetadataEditorViewModel editor) => Task.FromResult(EditMetadata?.Invoke(editor) ?? false);
+
+    /// <summary>Réponses aux boîtes de note, dans l'ordre (annulée s'il n'y en a plus).</summary>
+    public Queue<NoteDialogResult> NoteAnswers { get; } = new();
+
+    public List<(string Text, bool CanEdit, bool CanDelete)> NoteQuestions { get; } = [];
+
+    public Task<NoteDialogResult> EditNoteAsync(string text, bool canEdit, bool canDelete)
+    {
+        NoteQuestions.Add((text, canEdit, canDelete));
+        return Task.FromResult(NoteAnswers.Count > 0 ? NoteAnswers.Dequeue() : NoteDialogResult.Cancelled);
+    }
 }
 
 public sealed class FakeFileDialogs : IFileDialogs

@@ -100,6 +100,44 @@ internal sealed class DialogService : IDialogService
             };
         });
 
+    public Task<NoteDialogResult> EditNoteAsync(string text, bool canEdit, bool canDelete) =>
+        OnUiAsync(async () =>
+        {
+            var box = new TextBox
+            {
+                Text = text,
+                IsReadOnly = !canEdit,
+                PlaceholderText = canEdit ? Loc.Get("Note_Placeholder") : string.Empty,
+            };
+            if (Application.Current.Resources.TryGetValue("NoteTextBoxStyle", out var style))
+            {
+                box.Style = style as Style;
+            }
+
+            AutomationProperties.SetName(box, Loc.Get("Note_Title"));
+            var dialog = new ContentDialog
+            {
+                Title = Loc.Get("Note_Title"),
+                Content = box,
+                PrimaryButtonText = canEdit ? Loc.Get("Note_Save") : string.Empty,
+                SecondaryButtonText = canDelete ? Loc.Get("Note_Delete") : string.Empty,
+                CloseButtonText = Loc.Get(canEdit ? "Common_Cancel" : "Common_Close"),
+                DefaultButton = canEdit ? ContentDialogButton.Primary : ContentDialogButton.Close,
+            };
+            dialog.Opened += (_, _) =>
+            {
+                box.Focus(FocusState.Programmatic);
+                box.SelectionStart = box.Text.Length;
+            };
+
+            return await ShowAsync(dialog) switch
+            {
+                ContentDialogResult.Primary => new NoteDialogResult(NoteAction.Save, box.Text),
+                ContentDialogResult.Secondary => new NoteDialogResult(NoteAction.Delete, string.Empty),
+                _ => NoteDialogResult.Cancelled,
+            };
+        });
+
     public Task<bool> EditMetadataAsync(MetadataEditorViewModel editor) =>
         OnUiAsync(async () => await ShowAsync(new MetadataDialog(editor)) == ContentDialogResult.Primary);
 
