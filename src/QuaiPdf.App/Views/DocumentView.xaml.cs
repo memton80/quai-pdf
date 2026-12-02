@@ -59,6 +59,9 @@ public sealed partial class DocumentView : UserControl
     // Bouton de la souris enfoncé sur une page : le glisser étend la sélection de texte.
     private bool _selectingText;
 
+    // Lien sous le pointeur quand le bouton s'est enfoncé : un simple clic (sans glisser) le suit.
+    private PdfLink? _pressedLink;
+
     // Défilement automatique quand le glisser sort de la zone de lecture (pixels par mouvement de souris).
     private const double DragScrollStep = 24;
 
@@ -548,6 +551,9 @@ public sealed partial class DocumentView : UserControl
         }
 
         var extend = (e.KeyModifiers & VirtualKeyModifiers.Shift) != 0;
+        _pressedLink = extend || ViewModel.IsTextToolActive || ViewModel.IsHighlightToolActive
+            ? null
+            : ViewModel.LinkAt(hit.Index, hit.Point);
         if (ViewModel.BeginTextSelection(hit.Index, hit.Point, extend))
         {
             _selectingText = PagesRepeater.CapturePointer(e.Pointer);
@@ -617,6 +623,29 @@ public sealed partial class DocumentView : UserControl
             {
                 _ = CompleteTextSelectionAsync(hit.Index, hit.Point);
             }
+        }
+
+        // Simple clic sur un lien (pas de texte balayé, relâché sur le même lien) : on le suit, comme dans Edge.
+        if (_pressedLink is { } link)
+        {
+            _pressedLink = null;
+            if (!ViewModel.HasTextSelection && PageUnder(e) is { } over
+                && ReferenceEquals(ViewModel.LinkAt(over.Index, over.Point), link))
+            {
+                _ = FollowLinkAsync(link);
+            }
+        }
+    }
+
+    private async Task FollowLinkAsync(PdfLink link)
+    {
+        try
+        {
+            await ViewModel.FollowLinkAsync(link);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Lien non suivi");
         }
     }
 
@@ -1216,17 +1245,23 @@ public sealed partial class DocumentView : UserControl
         DrawTextBoxes(drag.Element, drag.Box.Page);
     }
 
-    /// <summary>Survol : contour léger de la zone, et curseur de déplacement si elle peut bouger.</summary>
+    /// <summary>
+    /// Survol : contour léger de la zone, et curseur de déplacement si elle peut bouger ; main au-dessus d'un lien
+    /// (sans outil choisi).
+    /// </summary>
     private void HoverTextBox(PointerRoutedEventArgs e)
     {
         PdfTextBox? box = null;
-        if (ViewModel.CanEdit && PageUnder(e) is { } hit)
+        if (ViewModel.HasDocument && PageUnder(e) is { } hit)
         {
-            box = ViewModel.TextBoxAt(hit.Index, hit.Point);
+            box = ViewModel.CanEdit ? ViewModel.TextBoxAt(hit.Index, hit.Point) : null;
+            var overLink = box is null && !ViewModel.IsTextToolActive && !ViewModel.IsHighlightToolActive
+                && ViewModel.LinkAt(hit.Index, hit.Point) is not null;
             if (ElementOf(hit.Index) is Border { Child: TextPageSurface surface })
             {
                 surface.ShowCursor(box switch
                 {
+                    null when overLink => InputSystemCursorShape.Hand,
                     null => InputSystemCursorShape.IBeam,
                     { CanMove: true } when !ViewModel.IsTextToolActive => InputSystemCursorShape.SizeAll,
                     { CanEditText: true } when ViewModel.IsTextToolActive => InputSystemCursorShape.IBeam,

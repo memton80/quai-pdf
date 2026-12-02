@@ -42,6 +42,7 @@ public sealed partial class DocumentViewModel : ObservableObject, IDisposable
     private readonly IFileDialogs _files;
     private readonly IStrings _strings;
     private readonly IClipboard _clipboard;
+    private readonly IUriLauncher? _launcher;
     private readonly ILogger _logger;
     private readonly PdfHistory _history = new();
 
@@ -65,13 +66,15 @@ public sealed partial class DocumentViewModel : ObservableObject, IDisposable
         IFileDialogs files,
         IStrings strings,
         IClipboard clipboard,
-        ILogger<DocumentViewModel>? logger = null)
+        ILogger<DocumentViewModel>? logger = null,
+        IUriLauncher? launcher = null)
     {
         _renderer = renderer;
         _dialogs = dialogs;
         _files = files;
         _strings = strings;
         _clipboard = clipboard;
+        _launcher = launcher;
         _logger = logger ?? NullLogger<DocumentViewModel>.Instance;
         Zoom = 1;
         CurrentPageNumber = 1;

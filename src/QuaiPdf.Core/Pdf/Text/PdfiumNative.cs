@@ -128,6 +128,61 @@ internal static class PdfiumNative
     [DllImport(Library)]
     public static extern int FPDFDest_GetDestPageIndex(IntPtr document, IntPtr dest);
 
+    /// <summary>Position visée dans la page (repère du PDF) : chaque valeur n'est valable que si son drapeau est vrai.</summary>
+    [DllImport(Library)]
+    public static extern int FPDFDest_GetLocationInPage(
+        IntPtr dest, out int hasX, out int hasY, out int hasZoom, out float x, out float y, out float zoom);
+
+    // ----- Liens, fpdf_doc.h (annotations /Link) et fpdf_text.h (adresses écrites dans le texte) -----
+
+    /// <summary>Action « ouvrir une adresse » (<c>PDFACTION_URI</c>).</summary>
+    public const uint ActionUri = 3;
+
+    [DllImport(Library)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    public static extern bool FPDFLink_Enumerate(IntPtr page, ref int startPosition, out IntPtr link);
+
+    [DllImport(Library)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    public static extern bool FPDFLink_GetAnnotRect(IntPtr link, out FsRectF rect);
+
+    [DllImport(Library)]
+    public static extern int FPDFLink_CountQuadPoints(IntPtr link);
+
+    [DllImport(Library)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    public static extern bool FPDFLink_GetQuadPoints(IntPtr link, int index, out FsQuadPointsF quad);
+
+    [DllImport(Library)]
+    public static extern IntPtr FPDFLink_GetDest(IntPtr document, IntPtr link);
+
+    [DllImport(Library)]
+    public static extern IntPtr FPDFLink_GetAction(IntPtr link);
+
+    /// <summary>Adresse d'une action URI, en ASCII, zéro final compris ; retourne la taille nécessaire.</summary>
+    [DllImport(Library)]
+    public static extern CULong FPDFAction_GetURIPath(IntPtr document, IntPtr action, [Out] byte[]? buffer, CULong length);
+
+    [DllImport(Library)]
+    public static extern IntPtr FPDFLink_LoadWebLinks(IntPtr textPage);
+
+    [DllImport(Library)]
+    public static extern int FPDFLink_CountWebLinks(IntPtr linkPage);
+
+    /// <summary>Adresse en UTF-16, zéro final compris ; retourne le nombre de caractères nécessaires.</summary>
+    [DllImport(Library)]
+    public static extern int FPDFLink_GetURL(IntPtr linkPage, int index, [Out] ushort[]? buffer, int length);
+
+    [DllImport(Library)]
+    public static extern int FPDFLink_CountRects(IntPtr linkPage, int index);
+
+    [DllImport(Library)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    public static extern bool FPDFLink_GetRect(IntPtr linkPage, int index, int rect, out double left, out double top, out double right, out double bottom);
+
+    [DllImport(Library)]
+    public static extern void FPDFLink_CloseWebLinks(IntPtr linkPage);
+
     // ----- Annotations, fpdf_annot.h -----
 
     /// <summary>Sous-type <c>/FreeText</c> (<c>FPDF_ANNOT_FREETEXT</c>).</summary>

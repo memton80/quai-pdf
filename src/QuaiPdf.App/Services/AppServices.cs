@@ -47,9 +47,10 @@ internal static class AppServices
         services.AddSingleton<FileDialogs>();
         services.AddSingleton<IFileDialogs>(provider => provider.GetRequiredService<FileDialogs>());
         services.AddSingleton<IClipboard, ClipboardService>();
+        services.AddSingleton<IUriLauncher, UriLauncher>();
         services.AddSingleton<FeedbackSender>();
 
-        // PDF : affichage par Windows, modifications par PDFsharp (dans QuaiPdf.Core)
+        // PDF : affichage et texte par PDFium, modifications par PDFsharp (dans QuaiPdf.Core)
         services.AddSingleton<IPdfRenderer, PdfiumRenderer>();
 
         // View-models : un document par onglet, créé par l'espace de travail (et libéré par lui à la fermeture de
@@ -61,7 +62,8 @@ internal static class AppServices
                 provider.GetRequiredService<IFileDialogs>(),
                 provider.GetRequiredService<IStrings>(),
                 provider.GetRequiredService<IClipboard>(),
-                provider.GetRequiredService<ILogger<DocumentViewModel>>()),
+                provider.GetRequiredService<ILogger<DocumentViewModel>>(),
+                provider.GetRequiredService<IUriLauncher>()),
             provider.GetRequiredService<IFileDialogs>(),
             provider.GetRequiredService<ILogger<WorkspaceViewModel>>()));
         services.AddSingleton<SettingsViewModel>();

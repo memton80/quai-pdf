@@ -133,6 +133,23 @@ public sealed class FakeFileDialogs : IFileDialogs
     }
 }
 
+public sealed class FakeLauncher : IUriLauncher
+{
+    public List<Uri> Opened { get; } = [];
+
+    public bool Succeeds { get; set; } = true;
+
+    public bool Open(Uri address)
+    {
+        if (Succeeds)
+        {
+            Opened.Add(address);
+        }
+
+        return Succeeds;
+    }
+}
+
 public sealed class FakeClipboard : IClipboard
 {
     public string? Text { get; private set; }

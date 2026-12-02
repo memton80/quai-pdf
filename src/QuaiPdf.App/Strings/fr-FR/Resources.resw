@@ -666,4 +666,19 @@
   <data name="Error_OpenInOtherTab" xml:space="preserve">
     <value>« {0} » est ouvert dans un autre onglet. Fermez cet onglet, ou choisissez un autre nom.</value>
   </data>
+  <data name="Link_Title" xml:space="preserve">
+    <value>Lien</value>
+  </data>
+  <data name="Link_OpenMessage" xml:space="preserve">
+    <value>Ouvrir ce lien ? {0}</value>
+  </data>
+  <data name="Link_Open" xml:space="preserve">
+    <value>Ouvrir</value>
+  </data>
+  <data name="Link_OpenFailed" xml:space="preserve">
+    <value>Windows n'a pas pu ouvrir ce lien.</value>
+  </data>
+  <data name="Link_Refused" xml:space="preserve">
+    <value>Ce lien mène à « {0} ». Quai PDF n'ouvre que les adresses web et de courriel : un PDF ne lance jamais un programme ni un fichier.</value>
+  </data>
 </root>

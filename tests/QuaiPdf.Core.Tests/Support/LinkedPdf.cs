@@ -123,6 +123,22 @@ internal static class LinkedPdf
         return link;
     }
 
+    /// <summary>Lien (indirect) sur la page <paramref name="on"/>, vers une adresse (action <c>/URI</c>).</summary>
+    public static PdfDictionary AddUriLink(PdfDocument document, int on, string uri)
+    {
+        var action = new PdfDictionary(document);
+        action.Elements["/S"] = new PdfName("/URI");
+        action.Elements["/URI"] = new PdfString(uri);
+        var link = new PdfDictionary(document);
+        link.Elements["/Type"] = new PdfName("/Annot");
+        link.Elements["/Subtype"] = new PdfName("/Link");
+        link.Elements["/Rect"] = new PdfArray(document, new PdfInteger(10), new PdfInteger(100), new PdfInteger(90), new PdfInteger(120));
+        link.Elements["/A"] = action;
+        document.Internals.AddObject(link);
+        AddAnnotation(document.Pages[on], link);
+        return link;
+    }
+
     public static void AddAnnotation(PdfPage page, PdfDictionary annotation)
     {
         if (page.Elements.GetArray("/Annots") is { } annotations)

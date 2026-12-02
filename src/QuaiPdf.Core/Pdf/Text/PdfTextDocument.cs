@@ -28,6 +28,9 @@ public sealed partial class PdfTextDocument : IDisposable
 
     internal bool IsDisposed => _document == IntPtr.Zero;
 
+    /// <summary>Document PDFium (sous <see cref="PdfiumNative.Gate"/>, tant qu'il n'est pas libéré).</summary>
+    internal IntPtr Handle => _document;
+
     /// <exception cref="PdfPasswordException">Mot de passe absent ou incorrect.</exception>
     /// <exception cref="PdfFileException">Contenu illisible.</exception>
     public static unsafe PdfTextDocument Open(byte[] content, string? password)

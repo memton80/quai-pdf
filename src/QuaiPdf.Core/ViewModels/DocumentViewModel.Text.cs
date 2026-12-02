@@ -218,6 +218,7 @@ public sealed partial class DocumentViewModel
         ResetPanels();
         ResetTextBoxes();
         ResetHighlights();
+        ResetLinks();
         _text?.Dispose();
         _text = null;
         _textUnavailable = false;
