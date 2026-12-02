@@ -625,10 +625,10 @@
     <value>Surligner</value>
   </data>
   <data name="Toolbar_HighlightTooltip" xml:space="preserve">
-    <value>Surligner le texte, comme au marqueur : choisissez l'outil, puis balayez le texte</value>
+    <value>Surligner, souligner ou barrer le texte : choisissez l'outil, puis balayez le texte (sorte et couleur : bouton à droite)</value>
   </data>
   <data name="Toolbar_HighlightColor" xml:space="preserve">
-    <value>Couleur du surligneur</value>
+    <value>Sorte et couleur (surligner, souligner, barrer)</value>
   </data>
   <data name="HighlightColor_Yellow" xml:space="preserve">
     <value>Jaune</value>
@@ -645,14 +645,11 @@
   <data name="HighlightColor_Orange" xml:space="preserve">
     <value>Orange</value>
   </data>
-  <data name="Highlight_Selection" xml:space="preserve">
-    <value>Surligner</value>
-  </data>
   <data name="Highlight_Delete" xml:space="preserve">
-    <value>Supprimer le surlignage</value>
+    <value>Supprimer le surlignage ou le trait</value>
   </data>
   <data name="Status_HighlightTool" xml:space="preserve">
-    <value>Balayez le texte à surligner ; Échap pour arrêter</value>
+    <value>Balayez le texte à marquer ; Échap pour arrêter</value>
   </data>
   <data name="ChangedOnDisk_Title" xml:space="preserve">
     <value>Fichier modifié par un autre programme</value>
@@ -743,5 +740,20 @@
   </data>
   <data name="Error_PrintForbidden" xml:space="preserve">
     <value>L'auteur de ce document a interdit son impression : Quai PDF respecte ce choix.</value>
+  </data>
+  <data name="Toolbar_Underline" xml:space="preserve">
+    <value>Souligner</value>
+  </data>
+  <data name="Toolbar_StrikeOut" xml:space="preserve">
+    <value>Barrer</value>
+  </data>
+  <data name="Markup_Highlight" xml:space="preserve">
+    <value>Surligner</value>
+  </data>
+  <data name="Markup_Underline" xml:space="preserve">
+    <value>Souligner</value>
+  </data>
+  <data name="Markup_StrikeOut" xml:space="preserve">
+    <value>Barrer</value>
   </data>
 </root>

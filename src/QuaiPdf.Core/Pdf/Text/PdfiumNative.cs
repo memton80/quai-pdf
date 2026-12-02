@@ -226,6 +226,11 @@ internal static class PdfiumNative
     /// <summary>Sous-type <c>/Highlight</c> (<c>FPDF_ANNOT_HIGHLIGHT</c>).</summary>
     public const int AnnotHighlight = 9;
 
+    /// <summary>Sous-types <c>/Underline</c>, <c>/Squiggly</c>, <c>/StrikeOut</c> (<c>FPDF_ANNOT_UNDERLINE</c>…).</summary>
+    public const int AnnotUnderline = 10;
+    public const int AnnotSquiggly = 11;
+    public const int AnnotStrikeOut = 12;
+
     /// <summary>Quadrilatère d'un surlignage (<c>FS_QUADPOINTSF</c>), dans le repère du PDF.</summary>
     [StructLayout(LayoutKind.Sequential)]
     public struct FsQuadPointsF

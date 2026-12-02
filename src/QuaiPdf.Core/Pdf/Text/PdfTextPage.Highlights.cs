@@ -2,7 +2,7 @@ using static QuaiPdf.Core.Pdf.Text.PdfiumNative;
 
 namespace QuaiPdf.Core.Pdf.Text;
 
-/// <summary>Surlignages (annotations <c>/Highlight</c>) de la page, lus par PDFium.</summary>
+/// <summary>Annotations de texte (surlignages, soulignements, textes barrés) de la page, lues par PDFium.</summary>
 public sealed partial class PdfTextPage
 {
     // Un document piégé pourrait annoncer des millions de quadrilatères.
@@ -50,9 +50,23 @@ public sealed partial class PdfTextPage
 
     private PdfHighlight? ReadHighlight(IntPtr annotation, int index)
     {
-        if (FPDFAnnot_GetSubtype(annotation) != AnnotHighlight)
+        PdfMarkup kind;
+        switch (FPDFAnnot_GetSubtype(annotation))
         {
-            return null;
+            case AnnotHighlight:
+                kind = PdfMarkup.Highlight;
+                break;
+            case AnnotUnderline:
+                kind = PdfMarkup.Underline;
+                break;
+            case AnnotSquiggly:
+                kind = PdfMarkup.Squiggly;
+                break;
+            case AnnotStrikeOut:
+                kind = PdfMarkup.StrikeOut;
+                break;
+            default:
+                return null;
         }
 
         var flags = FPDFAnnot_GetFlags(annotation);
@@ -81,7 +95,7 @@ public sealed partial class PdfTextPage
 
         return areas.Count == 0
             ? null
-            : new PdfHighlight(Index, index, areas, CanEdit: (flags & (PdfTextBoxes.FlagReadOnly | PdfTextBoxes.FlagLocked)) == 0);
+            : new PdfHighlight(Index, index, areas, CanEdit: (flags & (PdfTextBoxes.FlagReadOnly | PdfTextBoxes.FlagLocked)) == 0, kind);
     }
 
     /// <summary>Rectangle affiché qui englobe ces points du PDF, ou <c>null</c>.</summary>

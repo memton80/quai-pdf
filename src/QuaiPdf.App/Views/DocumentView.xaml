@@ -178,17 +178,20 @@
                         </DropDownButton.Flyout>
                     </DropDownButton>
 
-                    <!-- Surligneur : l'outil, puis la couleur (et la suppression du surlignage choisi). -->
+                    <!--
+                        Annotations de texte : l'outil (surligner, souligner ou barrer), puis la sorte et la couleur (et la
+                        suppression de celle qui est choisie).
+                    -->
                     <Rectangle Style="{StaticResource ToolbarSeparatorStyle}" />
                     <ToggleButton
-                        AutomationProperties.Name="{l:Str Key=Toolbar_Highlight}"
+                        AutomationProperties.Name="{x:Bind ViewModel.MarkupToolName, Mode=OneWay}"
                         IsChecked="{x:Bind ViewModel.IsHighlightToolActive, Mode=TwoWay}"
                         IsEnabled="{x:Bind ViewModel.CanEdit, Mode=OneWay}"
                         Style="{StaticResource ToolbarToggleButtonStyle}"
                         ToolTipService.ToolTip="{l:Str Key=Toolbar_HighlightTooltip}">
                         <StackPanel Style="{StaticResource ToolbarButtonContentStyle}">
                             <FontIcon Glyph="&#xE7E6;" Style="{StaticResource ToolbarIconStyle}" />
-                            <TextBlock Text="{l:Str Key=Toolbar_Highlight}" />
+                            <TextBlock Text="{x:Bind ViewModel.MarkupToolName, Mode=OneWay}" />
                         </StackPanel>
                     </ToggleButton>
                     <DropDownButton
@@ -196,14 +199,33 @@
                         IsEnabled="{x:Bind ViewModel.CanEdit, Mode=OneWay}"
                         Style="{StaticResource TextStyleButtonStyle}"
                         ToolTipService.ToolTip="{l:Str Key=Toolbar_HighlightColor}">
-                        <Rectangle Fill="{x:Bind ui:UiHelpers.Brush(ViewModel.HighlightColor), Mode=OneWay}" Style="{StaticResource HighlightSwatchStyle}" />
+                        <Rectangle Fill="{x:Bind ui:UiHelpers.Brush(ViewModel.MarkupColor), Mode=OneWay}" Style="{StaticResource HighlightSwatchStyle}" />
                         <DropDownButton.Flyout>
-                            <MenuFlyout Placement="BottomEdgeAlignedLeft">
-                                <MenuFlyoutItem Click="OnHighlightColorClick" Tag="0" Text="{l:Str Key=HighlightColor_Yellow}" />
-                                <MenuFlyoutItem Click="OnHighlightColorClick" Tag="1" Text="{l:Str Key=HighlightColor_Green}" />
-                                <MenuFlyoutItem Click="OnHighlightColorClick" Tag="2" Text="{l:Str Key=HighlightColor_Blue}" />
-                                <MenuFlyoutItem Click="OnHighlightColorClick" Tag="3" Text="{l:Str Key=HighlightColor_Pink}" />
-                                <MenuFlyoutItem Click="OnHighlightColorClick" Tag="4" Text="{l:Str Key=HighlightColor_Orange}" />
+                            <MenuFlyout Opening="OnMarkupMenuOpening" Placement="BottomEdgeAlignedLeft">
+                                <RadioMenuFlyoutItem
+                                    x:Name="MarkupHighlightItem"
+                                    Click="OnMarkupKindClick"
+                                    GroupName="MarkupKind"
+                                    Tag="0"
+                                    Text="{l:Str Key=Markup_Highlight}" />
+                                <RadioMenuFlyoutItem
+                                    x:Name="MarkupUnderlineItem"
+                                    Click="OnMarkupKindClick"
+                                    GroupName="MarkupKind"
+                                    Tag="1"
+                                    Text="{l:Str Key=Markup_Underline}" />
+                                <RadioMenuFlyoutItem
+                                    x:Name="MarkupStrikeOutItem"
+                                    Click="OnMarkupKindClick"
+                                    GroupName="MarkupKind"
+                                    Tag="2"
+                                    Text="{l:Str Key=Markup_StrikeOut}" />
+                                <MenuFlyoutSeparator />
+                                <MenuFlyoutItem x:Name="MarkupColor0" Click="OnHighlightColorClick" Tag="0" Text="{l:Str Key=HighlightColor_Yellow}" />
+                                <MenuFlyoutItem x:Name="MarkupColor1" Click="OnHighlightColorClick" Tag="1" Text="{l:Str Key=HighlightColor_Green}" />
+                                <MenuFlyoutItem x:Name="MarkupColor2" Click="OnHighlightColorClick" Tag="2" Text="{l:Str Key=HighlightColor_Blue}" />
+                                <MenuFlyoutItem x:Name="MarkupColor3" Click="OnHighlightColorClick" Tag="3" Text="{l:Str Key=HighlightColor_Pink}" />
+                                <MenuFlyoutItem x:Name="MarkupColor4" Click="OnHighlightColorClick" Tag="4" Text="{l:Str Key=HighlightColor_Orange}" />
                                 <MenuFlyoutSeparator />
                                 <MenuFlyoutItem Command="{x:Bind ViewModel.DeleteSelectedHighlightCommand}" Text="{l:Str Key=Highlight_Delete}">
                                     <MenuFlyoutItem.Icon>
@@ -615,7 +637,7 @@
                                     <FontIcon Glyph="&#xE8C8;" />
                                 </MenuFlyoutItem.Icon>
                             </MenuFlyoutItem>
-                            <MenuFlyoutItem Command="{x:Bind ViewModel.HighlightSelectedTextCommand}" Text="{l:Str Key=Highlight_Selection}">
+                            <MenuFlyoutItem Command="{x:Bind ViewModel.HighlightSelectedTextCommand}" Text="{x:Bind ViewModel.MarkupToolName, Mode=OneWay}">
                                 <MenuFlyoutItem.Icon>
                                     <FontIcon Glyph="&#xE7E6;" />
                                 </MenuFlyoutItem.Icon>

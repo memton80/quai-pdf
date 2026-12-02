@@ -1518,19 +1518,42 @@ public sealed partial class DocumentView : UserControl
         }
     }
 
+    /// <summary>Menu des annotations de texte : la sorte choisie cochée, les couleurs qui vont avec elle.</summary>
+    private void OnMarkupMenuOpening(object? sender, object e)
+    {
+        MarkupHighlightItem.IsChecked = ViewModel.MarkupKind == PdfMarkup.Highlight;
+        MarkupUnderlineItem.IsChecked = ViewModel.MarkupKind == PdfMarkup.Underline;
+        MarkupStrikeOutItem.IsChecked = ViewModel.MarkupKind == PdfMarkup.StrikeOut;
+        MenuFlyoutItem[] items = [MarkupColor0, MarkupColor1, MarkupColor2, MarkupColor3, MarkupColor4];
+        var colors = ViewModel.MarkupColors;
+        for (var i = 0; i < items.Length; i++)
+        {
+            items[i].Visibility = i < colors.Count ? Visibility.Visible : Visibility.Collapsed;
+            items[i].Text = i < colors.Count ? colors[i].Name : string.Empty;
+        }
+    }
+
+    private void OnMarkupKindClick(object sender, RoutedEventArgs e)
+    {
+        if (int.TryParse((sender as FrameworkElement)?.Tag as string, NumberStyles.Integer, CultureInfo.InvariantCulture, out var index)
+            && Enum.IsDefined((PdfMarkup)index))
+        {
+            ViewModel.MarkupKind = (PdfMarkup)index;
+        }
+    }
+
     private async void OnHighlightColorClick(object sender, RoutedEventArgs e)
     {
         try
         {
-            if (int.TryParse((sender as FrameworkElement)?.Tag as string, NumberStyles.Integer, CultureInfo.InvariantCulture, out var index)
-                && index >= 0 && index < ViewModel.HighlightColors.Count)
+            if (int.TryParse((sender as FrameworkElement)?.Tag as string, NumberStyles.Integer, CultureInfo.InvariantCulture, out var index))
             {
-                await ViewModel.SetHighlightColorAsync(ViewModel.HighlightColors[index].Color);
+                await ViewModel.SetMarkupColorAsync(index);
             }
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Couleur du surlignage non appliquée");
+            _logger.LogError(ex, "Couleur de l'annotation non appliquée");
         }
     }
 

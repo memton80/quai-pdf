@@ -38,7 +38,51 @@ public sealed partial class DocumentViewModel
 
     /// <summary>Couleur des prochains surlignages (et du surlignage sélectionné quand on la change).</summary>
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(MarkupColor))]
     public partial PdfColor HighlightColor { get; private set; } = PdfColor.FromBytes(0xFF, 0xEE, 0x58);
+
+    /// <summary>Sorte d'annotation posée par l'outil : surligner, souligner ou barrer.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(MarkupColor), nameof(MarkupColors), nameof(MarkupToolName))]
+    public partial PdfMarkup MarkupKind { get; set; }
+
+    /// <summary>Couleur des prochains soulignements et textes barrés (rouge, comme Acrobat).</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(MarkupColor))]
+    public partial PdfColor LineColor { get; private set; } = PdfColor.FromBytes(0xC4, 0x2B, 0x1C);
+
+    /// <summary>Couleurs proposées pour la sorte choisie : claires pour surligner, franches pour les traits.</summary>
+    public IReadOnlyList<TextColorChoice> MarkupColors => MarkupKind == PdfMarkup.Highlight ? HighlightColors : TextColors;
+
+    /// <summary>Couleur des prochaines annotations de la sorte choisie (pastille du bouton).</summary>
+    public PdfColor MarkupColor => MarkupKind == PdfMarkup.Highlight ? HighlightColor : LineColor;
+
+    /// <summary>Nom de l'outil selon la sorte choisie (« Surligner », « Souligner », « Barrer »).</summary>
+    public string MarkupToolName => _strings.Get(MarkupKind switch
+    {
+        PdfMarkup.Underline => "Toolbar_Underline",
+        PdfMarkup.StrikeOut => "Toolbar_StrikeOut",
+        _ => "Toolbar_Highlight",
+    });
+
+    /// <summary>Choisit la couleur d'indice <paramref name="index"/> dans <see cref="MarkupColors"/>.</summary>
+    public Task SetMarkupColorAsync(int index)
+    {
+        var colors = MarkupColors;
+        if (index < 0 || index >= colors.Count)
+        {
+            return Task.CompletedTask;
+        }
+
+        var color = colors[index].Color;
+        if (MarkupKind == PdfMarkup.Highlight)
+        {
+            return SetHighlightColorAsync(color);
+        }
+
+        LineColor = color;
+        return RecolorSelectedAsync(color);
+    }
 
     /// <summary>Surlignage sélectionné (contour affiché, Suppr le retire).</summary>
     [ObservableProperty]
@@ -83,9 +127,15 @@ public sealed partial class DocumentViewModel
     }
 
     /// <summary>Nouvelle couleur : pour les prochains surlignages, et pour le surlignage sélectionné.</summary>
-    public async Task SetHighlightColorAsync(PdfColor color)
+    public Task SetHighlightColorAsync(PdfColor color)
     {
         HighlightColor = color;
+        return RecolorSelectedAsync(color);
+    }
+
+    /// <summary>Recolore l'annotation de texte sélectionnée, s'il y en a une et que son auteur le permet.</summary>
+    private async Task RecolorSelectedAsync(PdfColor color)
+    {
         if (SelectedHighlight is { CanEdit: true } highlight && CanEdit)
         {
             var selection = SelectedIndices;
@@ -122,9 +172,10 @@ public sealed partial class DocumentViewModel
             return false;
         }
 
-        var color = HighlightColor;
+        var color = MarkupColor;
+        var kind = MarkupKind;
         var pages = SelectedIndices;
-        return await ApplyAsync(content => PdfHighlights.Add(content, spans, color), _ => pages, scrollToSelection: false);
+        return await ApplyAsync(content => PdfHighlights.Add(content, spans, color, kind), _ => pages, scrollToSelection: false);
     }
 
     private bool CanHighlightSelection() => CanEdit && HasTextSelection;

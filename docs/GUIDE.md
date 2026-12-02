@@ -114,20 +114,21 @@ Les zones de texte ajoutées dans Firefox, Chrome, Edge ou Acrobat se modifient,
 
 Ce que Quai PDF respecte : une zone que son auteur a verrouillée ne bouge pas (ou son texte ne change pas, selon le verrou) ; une zone avec une flèche de rappel (Acrobat) s'affiche telle quelle mais ne se modifie pas ici. Le texte est toujours gardé tel que tapé, et s'affiche partout en Helvetica : les caractères que cette police ne connaît pas (alphabets non latins, symboles rares) y apparaissent comme « ? », bien que le texte exact soit enregistré.
 
-## Surligner
+## Surligner, souligner, barrer
 
-Comme au marqueur sur du papier : la couleur teinte le papier, le texte reste lisible. Les surlignages sont des annotations, que Chrome, Edge, Firefox et Acrobat affichent à l'identique.
+Comme au marqueur ou au stylo sur du papier. Ce sont des annotations, que Chrome, Edge, Firefox et Acrobat affichent à l'identique.
 
 | Action | Comment |
 |---|---|
-| Surligner en balayant | bouton **Surligner**, puis balayez le texte à la souris : il est surligné dès que vous relâchez |
-| Surligner du texte déjà sélectionné | clic droit, **Surligner** (ou le bouton **Surligner**) |
-| Couleur | bouton à droite de **Surligner** (jaune, vert, bleu, rose, orange) : pour les prochains surlignages et pour celui qui est sélectionné |
-| Sélectionner un surlignage | un clic dessus (contour affiché) |
-| Supprimer | sélectionnez-le, puis `Suppr` (ou clic droit, **Supprimer le surlignage**) |
-| Quitter l'outil **Surligner** | `Échap`, ou un clic sur **Surligner** |
+| Choisir : surligner, souligner ou barrer | bouton à droite de l'outil (pastille de couleur) : la sorte, puis la couleur ; le bouton de l'outil prend le nom choisi |
+| Marquer en balayant | bouton **Surligner** (ou **Souligner**, **Barrer**), puis balayez le texte à la souris : il est marqué dès que vous relâchez |
+| Marquer du texte déjà sélectionné | clic droit, **Surligner** (ou **Souligner**, **Barrer**) |
+| Couleur | claires pour surligner (jaune, vert, bleu, rose, orange : le texte reste lisible), franches pour les traits (noir, rouge, bleu, vert, orange) ; pour les prochaines marques et pour celle qui est sélectionnée |
+| Sélectionner une marque | un clic dessus (contour affiché) |
+| Supprimer | sélectionnez-la, puis `Suppr` (ou clic droit, **Supprimer le surlignage ou le trait**) |
+| Quitter l'outil | `Échap`, ou un clic sur l'outil |
 
-Chaque surlignage s'annule avec `Ctrl+Z`, et rien n'est écrit sur le disque avant **Enregistrer**.
+Les soulignements ondulés d'Acrobat se recolorent et se suppriment de la même façon. Chaque marque s'annule avec `Ctrl+Z`, et rien n'est écrit sur le disque avant **Enregistrer**.
 
 ## Mises à jour
 
@@ -156,4 +157,4 @@ Certains documents s'affichent sans pouvoir être modifiés (un bandeau l'indiqu
 
 ## Limites actuelles
 
-Quai PDF est un lecteur / éditeur **de base**. Pas encore de reconnaissance du texte des pages scannées, d'autres annotations que les zones de texte et le surlignage (dessin, notes…), de saisie dans les formulaires, de signature ni de modification du texte des pages.
+Quai PDF est un lecteur / éditeur **de base**. Pas encore de reconnaissance du texte des pages scannées, d'autres annotations que les zones de texte, le surlignage, le soulignement et le texte barré (dessin, notes…), de saisie dans les formulaires, de signature ni de modification du texte des pages.

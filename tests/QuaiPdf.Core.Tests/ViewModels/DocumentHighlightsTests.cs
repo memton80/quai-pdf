@@ -51,6 +51,35 @@ public sealed class DocumentHighlightsTests : IDisposable
     }
 
     [Fact]
+    public async Task UnderlineKind_UnderlinesWithLineColor_AndRecolors()
+    {
+        await OpenTextAsync();
+        _document.MarkupKind = PdfMarkup.Underline;
+        Assert.Equal("Toolbar_Underline", _document.MarkupToolName);
+        Assert.Same(_document.TextColors, _document.MarkupColors);
+        await _document.SetMarkupColorAsync(2);
+        Assert.Equal(_document.TextColors[2].Color, _document.LineColor);
+        Assert.Equal(_document.LineColor, _document.MarkupColor);
+
+        _document.SelectWordAt(0, FirstWord);
+        await _document.HighlightSelectedTextCommand.ExecuteAsync(null);
+
+        var underline = Assert.Single(_document.Highlights(0));
+        Assert.Equal(PdfMarkup.Underline, underline.Kind);
+
+        // Une couleur choisie recolore le trait sélectionné.
+        _document.SelectHighlight(underline);
+        await _document.SetMarkupColorAsync(1);
+        Assert.Equal(PdfMarkup.Underline, Assert.Single(_document.Highlights(0)).Kind);
+        Assert.Equal(_document.TextColors[1].Color, _document.LineColor);
+
+        // Le surligneur garde sa propre couleur.
+        _document.MarkupKind = PdfMarkup.Highlight;
+        Assert.Equal(_document.HighlightColor, _document.MarkupColor);
+        Assert.Same(_document.HighlightColors, _document.MarkupColors);
+    }
+
+    [Fact]
     public async Task HighlighterTool_HighlightsWhatIsSwept()
     {
         await OpenTextAsync();

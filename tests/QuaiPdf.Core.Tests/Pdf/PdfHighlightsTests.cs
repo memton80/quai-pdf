@@ -13,6 +13,7 @@ namespace QuaiPdf.Core.Tests.Pdf;
 public sealed class PdfHighlightsTests
 {
     private static readonly PdfColor Yellow = PdfColor.FromBytes(0xFF, 0xEE, 0x58);
+    private static readonly PdfColor Red = PdfColor.FromBytes(0xC4, 0x2B, 0x1C);
 
     // Un pixel près : arrondis des conversions de PDFium.
     private const double Tolerance = 1;
@@ -201,6 +202,79 @@ public sealed class PdfHighlightsTests
         Assert.Single(Highlights(PdfOperations.Delete(content, [0]), 0));
     }
 
+    [Theory]
+    [InlineData(PdfMarkup.Underline, "/Underline")]
+    [InlineData(PdfMarkup.StrikeOut, "/StrikeOut")]
+    public void AddLine_IsReadBackWithItsKind(PdfMarkup kind, string subtype)
+    {
+        var content = PdfHighlights.Add(AnnotatedPdf.Blank(), [new PdfHighlightSpan(0, [new PdfRect(30, 40, 100, 20)])], Red, kind);
+
+        var markup = Assert.Single(Highlights(content));
+        Assert.Equal(kind, markup.Kind);
+        Assert.Equal(30, markup.Areas[0].X, Tolerance);
+        AnnotatedPdf.Read(content, 0, 0, annotation =>
+        {
+            Assert.Equal(subtype, annotation.Elements.GetName("/Subtype"));
+            var form = (PdfDictionary)((PdfSharp.Pdf.Advanced.PdfReference)annotation.Elements.GetDictionary("/AP")!.Elements["/N"]!).Value;
+            var state = form.Elements.GetDictionary("/Resources")!.Elements.GetDictionary("/ExtGState")!.Elements.GetDictionary("/GS0")!;
+            Assert.Equal("/Normal", state.Elements.GetName("/BM"));
+            return true;
+        });
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(90)]
+    [InlineData(270)]
+    public void Underline_IsDrawnUnderTheText_StrikeOut_ThroughIt(int rotation)
+    {
+        var area = new PdfRect(30, 40, 100, 20);
+        var blank = AnnotatedPdf.Blank(rotation);
+        var underline = PdfHighlights.Add(blank, [new PdfHighlightSpan(0, [area])], Red, PdfMarkup.Underline);
+        var strike = PdfHighlights.Add(blank, [new PdfHighlightSpan(0, [area])], Red, PdfMarkup.StrikeOut);
+
+        // Bandes horizontales de la zone, à l'écran : haut, milieu, bas.
+        var top = area with { Y = area.Y, Height = 5 };
+        var middle = area with { Y = area.Y + 7, Height = 6 };
+        var bottom = area with { Y = area.Bottom - 5, Height = 5 };
+
+        Assert.True(Ink(underline, bottom) > 50, $"soulignement absent du bas de la zone : {Profile(underline, area)}");
+        Assert.Equal(0, Ink(underline, top));
+        Assert.Equal(0, Ink(underline, middle));
+
+        Assert.True(Ink(strike, middle) > 50, $"trait absent du milieu de la zone : {Profile(strike, area)}");
+        Assert.Equal(0, Ink(strike, top));
+        Assert.Equal(0, Ink(strike, bottom));
+    }
+
+    [Fact]
+    public void SetColor_KeepsTheKind()
+    {
+        var content = PdfHighlights.Add(AnnotatedPdf.Blank(), [new PdfHighlightSpan(0, [new PdfRect(30, 40, 100, 20)])], Red, PdfMarkup.StrikeOut);
+
+        var blue = PdfHighlights.SetColor(content, 0, 0, new PdfColor(0, 0.37, 0.72));
+
+        Assert.Equal(PdfMarkup.StrikeOut, Assert.Single(Highlights(blue)).Kind);
+        AnnotatedPdf.Read(blue, 0, 0, annotation =>
+        {
+            Assert.Equal("/StrikeOut", annotation.Elements.GetName("/Subtype"));
+            Assert.Equal(0.72, annotation.Elements.GetArray("/C")!.Elements.GetReal(2), 2);
+            return true;
+        });
+    }
+
+    [Fact]
+    public void Squiggly_FromAcrobat_IsReadRecoloredAndDeleted()
+    {
+        var content = Edit(PdfHighlights.Add(AnnotatedPdf.Blank(), [new PdfHighlightSpan(0, [new PdfRect(30, 40, 100, 20)])], Red, PdfMarkup.Underline),
+            annotation => annotation.Elements["/Subtype"] = new PdfName("/Squiggly"));
+
+        Assert.Equal(PdfMarkup.Squiggly, Assert.Single(Highlights(content)).Kind);
+        var recolored = PdfHighlights.SetColor(content, 0, 0, Yellow);
+        Assert.True(Measure(recolored, new PdfRect(30, 50, 100, 10)).White < 1, "soulignement ondulé non redessiné");
+        Assert.Empty(Highlights(PdfHighlights.Delete(recolored, 0, 0)));
+    }
+
     private static IReadOnlyList<PdfHighlight> Highlights(byte[] content, int page = 0)
     {
         using var text = PdfTextDocument.Open(content, null);
@@ -244,6 +318,49 @@ public sealed class PdfHighlightsTests
         }
 
         return (dark, total == 0 ? 0 : white / (double)total);
+    }
+
+    /// <summary>Pixels marqués (pas blancs) dans une zone de la page dessinée par PDFium.</summary>
+    private static int Ink(byte[] content, PdfRect area)
+    {
+        using var text = PdfTextDocument.Open(content, null);
+        var (pixels, width, height) = text.GetPage(0).RenderGray();
+        var ink = 0;
+        for (var y = Math.Max(0, (int)Math.Round(area.Y)); y < Math.Min(height, (int)Math.Round(area.Bottom)); y++)
+        {
+            for (var x = Math.Max(0, (int)Math.Round(area.X)); x < Math.Min(width, (int)Math.Round(area.Right)); x++)
+            {
+                if (pixels[(y * width) + x] < 200)
+                {
+                    ink++;
+                }
+            }
+        }
+
+        return ink;
+    }
+
+    /// <summary>Pixels marqués de chaque ligne de la zone (diagnostic).</summary>
+    private static string Profile(byte[] content, PdfRect area)
+    {
+        using var text = PdfTextDocument.Open(content, null);
+        var (pixels, width, _) = text.GetPage(0).RenderGray();
+        var rows = new List<string>();
+        for (var y = (int)area.Y - 2; y < (int)area.Bottom + 2; y++)
+        {
+            var dark = 0;
+            for (var x = (int)area.X; x < (int)area.Right; x++)
+            {
+                if (pixels[(y * width) + x] < 200)
+                {
+                    dark++;
+                }
+            }
+
+            rows.Add($"{y}:{dark}");
+        }
+
+        return string.Join(" ", rows);
     }
 
     /// <summary>Modifie la première annotation de la page, comme l'aurait écrite un autre logiciel.</summary>
