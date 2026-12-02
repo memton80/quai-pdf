@@ -72,7 +72,7 @@ La vignette de la page affichée est sélectionnée (barre de couleur à sa gauc
 |---|---|
 | Pivoter à droite / à gauche | `Ctrl+R` / `Ctrl+Maj+R` |
 | Changer l'ordre | faites glisser les vignettes, ou **Monter** / **Descendre** |
-| Supprimer | `Suppr` dans les vignettes, ou **Supprimer** (une page au moins doit rester) |
+| Supprimer | `Suppr` dans les vignettes, ou **Supprimer** (une page au moins doit rester) ; les signets et les liens qui menaient à une page supprimée disparaissent avec elle |
 | Insérer les pages d'autres PDF | `Ctrl+I` : elles arrivent après la page en cours |
 | Extraire des pages dans un nouveau PDF | `Ctrl+E` |
 | Propriétés (titre, auteur…) | `Ctrl+D` |
@@ -81,6 +81,8 @@ La vignette de la page affichée est sélectionnée (barre de couleur à sa gauc
 | Fermer l'onglet | `Ctrl+W` |
 
 Les commandes de pages les plus courantes (**Pivoter**, **Supprimer**) sont dans la barre ; les autres (**Monter**, **Descendre**, **Insérer**, **Extraire**, **Propriétés**…) dans le menu **Plus**.
+
+Une page supprimée, ou laissée de côté par **Extraire**, ne reste jamais cachée dans le fichier enregistré : même quand un signet, un lien ou un champ de formulaire la désignait, son contenu n'y est plus.
 
 Rien n'est écrit sur le disque avant **Enregistrer**. Un point à côté du nom de l'onglet signale des modifications non enregistrées ; Quai PDF les propose à l'enregistrement, document par document, avant de fermer un onglet ou la fenêtre.
 
@@ -101,6 +103,21 @@ Pour écrire sur un PDF (remarque, réponse, correction), comme dans Firefox, Ch
 Les zones de texte ajoutées dans Firefox, Chrome, Edge ou Acrobat se modifient, se déplacent et se suppriment de la même façon. Chaque changement s'annule avec `Ctrl+Z`, et rien n'est écrit sur le disque avant **Enregistrer**.
 
 Ce que Quai PDF respecte : une zone que son auteur a verrouillée ne bouge pas (ou son texte ne change pas, selon le verrou) ; une zone avec une flèche de rappel (Acrobat) s'affiche telle quelle mais ne se modifie pas ici. Le texte est toujours gardé tel que tapé, et s'affiche partout en Helvetica : les caractères que cette police ne connaît pas (alphabets non latins, symboles rares) y apparaissent comme « ? », bien que le texte exact soit enregistré.
+
+## Surligner
+
+Comme au marqueur sur du papier : la couleur teinte le papier, le texte reste lisible. Les surlignages sont des annotations, que Chrome, Edge, Firefox et Acrobat affichent à l'identique.
+
+| Action | Comment |
+|---|---|
+| Surligner en balayant | bouton **Surligner**, puis balayez le texte à la souris : il est surligné dès que vous relâchez |
+| Surligner du texte déjà sélectionné | clic droit, **Surligner** (ou le bouton **Surligner**) |
+| Couleur | bouton à droite de **Surligner** (jaune, vert, bleu, rose, orange) : pour les prochains surlignages et pour celui qui est sélectionné |
+| Sélectionner un surlignage | un clic dessus (contour affiché) |
+| Supprimer | sélectionnez-le, puis `Suppr` (ou clic droit, **Supprimer le surlignage**) |
+| Quitter l'outil **Surligner** | `Échap`, ou un clic sur **Surligner** |
+
+Chaque surlignage s'annule avec `Ctrl+Z`, et rien n'est écrit sur le disque avant **Enregistrer**.
 
 ## Mises à jour
 
@@ -128,4 +145,4 @@ Certains documents s'affichent sans pouvoir être modifiés (un bandeau l'indiqu
 
 ## Limites actuelles
 
-Quai PDF est un lecteur / éditeur **de base**. Pas encore de reconnaissance du texte des pages scannées, d'autres annotations que les zones de texte (surlignage, dessin…), de formulaires, de signature, d'impression ni de modification du texte des pages.
+Quai PDF est un lecteur / éditeur **de base**. Pas encore de reconnaissance du texte des pages scannées, d'autres annotations que les zones de texte et le surlignage (dessin, notes…), de saisie dans les formulaires, de signature, d'impression ni de modification du texte des pages.
