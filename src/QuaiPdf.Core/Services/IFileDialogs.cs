@@ -15,6 +15,9 @@ public interface IFileDialogs
     /// <summary>Emplacement d'enregistrement d'une image PNG ; <c>null</c> si l'utilisateur annule.</summary>
     Task<string?> PickImageSaveLocationAsync(string suggestedFileName, string? folder);
 
+    /// <summary>Une image à poser sur une page (signature, logo) ; <c>null</c> si l'utilisateur annule.</summary>
+    Task<string?> PickImageToOpenAsync();
+
     /// <summary>Dossier où écrire plusieurs fichiers ; <c>null</c> si l'utilisateur annule.</summary>
     Task<string?> PickFolderAsync();
 }

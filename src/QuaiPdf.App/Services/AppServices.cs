@@ -54,6 +54,7 @@ internal static class AppServices
         services.AddSingleton<IUriLauncher, UriLauncher>();
         services.AddSingleton<IImageWriter, PngWriter>();
         services.AddSingleton<IOcrService, OcrService>();
+        services.AddSingleton<IImageReader, ImageReader>();
         services.AddSingleton<PrintService>();
         services.AddSingleton<IPrintService>(provider => provider.GetRequiredService<PrintService>());
         services.AddSingleton<FeedbackSender>();
@@ -74,7 +75,8 @@ internal static class AppServices
                 provider.GetRequiredService<IUriLauncher>(),
                 provider.GetRequiredService<IImageWriter>(),
                 provider.GetRequiredService<IPrintService>(),
-                provider.GetRequiredService<IOcrService>()),
+                provider.GetRequiredService<IOcrService>(),
+                provider.GetRequiredService<IImageReader>()),
             provider.GetRequiredService<IFileDialogs>(),
             provider.GetRequiredService<ILogger<WorkspaceViewModel>>(),
             provider.GetRequiredService<IRecentFiles>()));

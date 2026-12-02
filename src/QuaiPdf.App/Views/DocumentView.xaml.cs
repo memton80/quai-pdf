@@ -71,7 +71,8 @@ public sealed partial class DocumentView : UserControl
     // Dernière recherche lancée : Entrée de nouveau sur le même texte passe au résultat suivant.
     private string? _lastSearch;
 
-    // Zones de texte : déplacement en cours, zone survolée, éditeur ouvert.
+    // Zones de texte : déplacement en cours, zone survolée, éditeur ouvert. Image : cadre en cours de tracé.
+    private ImageFrame? _imageFrame;
     private TextBoxDrag? _drag;
     private PdfTextBox? _hover;
     private TextBoxEditor? _editor;
@@ -107,6 +108,7 @@ public sealed partial class DocumentView : UserControl
         ViewModel.TextSelectionChanged += (_, _) => DrawVisibleSelections();
         ViewModel.TextBoxesChanged += (_, _) => DrawVisibleTextBoxes();
         ViewModel.HighlightsChanged += (_, _) => DrawVisibleTextBoxes();
+        ViewModel.StampsChanged += (_, _) => DrawVisibleTextBoxes();
         ViewModel.PropertyChanged += OnViewModelPropertyChanged;
         Settings.PropertyChanged += OnSettingsPropertyChanged;
 

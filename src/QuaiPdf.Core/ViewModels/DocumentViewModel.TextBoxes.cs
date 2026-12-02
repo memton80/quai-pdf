@@ -226,6 +226,7 @@ public sealed partial class DocumentViewModel
             // Un seul outil à la fois.
             IsHighlightToolActive = false;
             IsNoteToolActive = false;
+            IsImageToolActive = false;
         }
     }
 

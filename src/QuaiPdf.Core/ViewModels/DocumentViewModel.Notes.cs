@@ -93,6 +93,7 @@ public sealed partial class DocumentViewModel
             // Un seul outil à la fois.
             IsTextToolActive = false;
             IsHighlightToolActive = false;
+            IsImageToolActive = false;
         }
     }
 

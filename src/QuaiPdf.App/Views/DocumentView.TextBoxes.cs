@@ -43,6 +43,21 @@ public sealed partial class DocumentView
         public PdfPoint? Target { get; set; }
     }
 
+    /// <summary>Cadre d'une image en cours de tracé (outil « Image ») : page, point de départ, point atteint.</summary>
+    private sealed class ImageFrame(int page, FrameworkElement element, PdfPoint start)
+    {
+        public int Page { get; } = page;
+
+        public FrameworkElement Element { get; } = element;
+
+        public PdfPoint Start { get; } = start;
+
+        public PdfPoint End { get; set; } = start;
+
+        public PdfRect Rect => new(
+            Math.Min(Start.X, End.X), Math.Min(Start.Y, End.Y), Math.Abs(End.X - Start.X), Math.Abs(End.Y - Start.Y));
+    }
+
     /// <summary>Éditeur posé sur une page : zone modifiée (ou <c>null</c> pour une nouvelle), place, contenu d'origine.</summary>
     private sealed record TextBoxEditor(
         TextBox Box, int Page, PdfTextBox? Existing, PdfPoint TopLeft, FrameworkElement Element, byte[]? Content, PdfTextStyle Style);
@@ -216,6 +231,16 @@ public sealed partial class DocumentView
             if (_hover is { } hover && hover.Page == index && hover != selected && _editor?.Existing != hover)
             {
                 AddOutline(layer, hover.Area, "TextBoxHoverStyle");
+            }
+
+            if (ViewModel.SelectedStamp is { } stamp && stamp.Page == index)
+            {
+                AddOutline(layer, stamp.Area, "TextBoxSelectionStyle");
+            }
+
+            if (_imageFrame is { } frame && frame.Page == index)
+            {
+                AddOutline(layer, frame.Rect, "ImageFrameStyle");
             }
 
             if (ViewModel.SelectedHighlight is { } highlight && highlight.Page == index)

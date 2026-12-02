@@ -132,6 +132,52 @@ public sealed partial class PdfTextPage
         }
     }
 
+    /// <summary>Tampons visibles de la page (annotations <c>/Stamp</c> : images de signature, tampons d'Acrobat).</summary>
+    public IReadOnlyList<PdfStamp> Stamps()
+    {
+        lock (Gate)
+        {
+            if (_owner.IsDisposed || _page == IntPtr.Zero)
+            {
+                return [];
+            }
+
+            var stamps = new List<PdfStamp>();
+            var count = FPDFPage_GetAnnotCount(_page);
+            for (var index = 0; index < count; index++)
+            {
+                var annotation = FPDFPage_GetAnnot(_page, index);
+                if (annotation == IntPtr.Zero)
+                {
+                    continue;
+                }
+
+                try
+                {
+                    var flags = FPDFAnnot_GetFlags(annotation);
+                    if (FPDFAnnot_GetSubtype(annotation) == AnnotStamp
+                        && (flags & (PdfTextBoxes.FlagHidden | PdfTextBoxes.FlagNoView)) == 0
+                        && FPDFAnnot_GetRect(annotation, out var rect)
+                        && ToDevice(rect.Left, rect.Top, out var x1, out var y1)
+                        && ToDevice(rect.Right, rect.Bottom, out var x2, out var y2))
+                    {
+                        stamps.Add(new PdfStamp(
+                            Index,
+                            index,
+                            new PdfRect(Math.Min(x1, x2), Math.Min(y1, y2), Math.Abs(x2 - x1), Math.Abs(y2 - y1)),
+                            CanDelete: (flags & (PdfTextBoxes.FlagReadOnly | PdfTextBoxes.FlagLocked)) == 0));
+                    }
+                }
+                finally
+                {
+                    FPDFPage_CloseAnnot(annotation);
+                }
+            }
+
+            return stamps;
+        }
+    }
+
     private static string StringValue(IntPtr annotation, string key)
     {
         var size = (int)Math.Min(FPDFAnnot_GetStringValue(annotation, key, null, new CULong(0)).Value, 1024 * 1024);

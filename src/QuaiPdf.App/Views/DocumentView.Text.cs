@@ -39,6 +39,7 @@ public sealed partial class DocumentView
             if (point.Properties.IsRightButtonPressed && !ViewModel.HasTextSelection && PageUnder(e) is { } target)
             {
                 ViewModel.SelectHighlight(ViewModel.HighlightAt(target.Index, target.Point));
+                ViewModel.SelectStamp(ViewModel.StampAt(target.Index, target.Point));
             }
 
             return;
@@ -52,6 +53,27 @@ public sealed partial class DocumentView
             ViewModel.ClearTextSelection();
             return;
         }
+
+        // Outil « Image » : appuyer puis glisser trace le cadre de l'image ; un simple clic la pose à sa taille par défaut.
+        if (ViewModel.IsImageToolActive && ViewModel.CanEdit && ElementOf(hit.Index) is { } frameElement
+            && PagesRepeater.CapturePointer(e.Pointer))
+        {
+            ViewModel.ClearTextSelection();
+            _imageFrame = new ImageFrame(hit.Index, frameElement, hit.Point);
+            e.Handled = true;
+            return;
+        }
+
+        // Une image posée (signature) : un clic la sélectionne (Suppr la retire).
+        if (!ViewModel.IsTextToolActive && !ViewModel.IsNoteToolActive && ViewModel.StampAt(hit.Index, hit.Point) is { } stamp)
+        {
+            ViewModel.ClearTextSelection();
+            ViewModel.SelectStamp(stamp);
+            e.Handled = true;
+            return;
+        }
+
+        ViewModel.SelectStamp(null);
 
         // Outil « Note » : un clic pose une note ; sans outil, un clic sur une note l'ouvre.
         if (ViewModel.IsNoteToolActive && ViewModel.CanEdit)
@@ -101,6 +123,20 @@ public sealed partial class DocumentView
             return;
         }
 
+        if (_imageFrame is { } frame)
+        {
+            if (AnnotationLayer(frame.Element) is { } layer && frame.Page < ViewModel.Pages.Count)
+            {
+                var size = ViewModel.Pages[frame.Page].Size;
+                var position = e.GetCurrentPoint(layer).Position;
+                frame.End = new PdfPoint(Math.Clamp(position.X, 0, size.Width), Math.Clamp(position.Y, 0, size.Height));
+                DrawTextBoxes(frame.Element, frame.Page);
+            }
+
+            e.Handled = true;
+            return;
+        }
+
         if (!_selectingText)
         {
             HoverTextBox(e);
@@ -125,6 +161,15 @@ public sealed partial class DocumentView
 
     private void OnPagesPointerReleased(object sender, PointerRoutedEventArgs e)
     {
+        if (_imageFrame is { } placed)
+        {
+            _imageFrame = null;
+            PagesRepeater.ReleasePointerCapture(e.Pointer);
+            DrawTextBoxes(placed.Element, placed.Page);
+            _ = PlaceImageAsync(placed.Page, placed.Rect);
+            return;
+        }
+
         if (_drag is { } drag)
         {
             _drag = null;
@@ -160,6 +205,18 @@ public sealed partial class DocumentView
             {
                 _ = FollowLinkAsync(link);
             }
+        }
+    }
+
+    private async Task PlaceImageAsync(int page, PdfRect frame)
+    {
+        try
+        {
+            await ViewModel.PlaceImageAsync(page, frame);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Image non posée");
         }
     }
 
@@ -238,8 +295,21 @@ public sealed partial class DocumentView
     {
         var box = ViewModel.SelectedTextBox;
         var highlight = ViewModel.SelectedHighlight;
+        var stamp = ViewModel.SelectedStamp;
         switch (e.Key)
         {
+            case VirtualKey.Delete when stamp is { CanDelete: true } && ViewModel.CanEdit:
+                _ = ViewModel.DeleteSelectedStampCommand.ExecuteAsync(null);
+                e.Handled = true;
+                break;
+            case VirtualKey.Escape when stamp is not null:
+                ViewModel.SelectStamp(null);
+                e.Handled = true;
+                break;
+            case VirtualKey.Escape when ViewModel.IsImageToolActive:
+                ViewModel.IsImageToolActive = false;
+                e.Handled = true;
+                break;
             case VirtualKey.Delete when highlight is { CanEdit: true } && ViewModel.CanEdit:
                 _ = ViewModel.DeleteSelectedHighlightCommand.ExecuteAsync(null);
                 e.Handled = true;

@@ -864,4 +864,22 @@
   <data name="OwnerPassword_Retry" xml:space="preserve">
     <value>Ce mot de passe ne lève pas la protection de « {0} ». Tapez celui du propriétaire du document.</value>
   </data>
+  <data name="Image_Title" xml:space="preserve">
+    <value>Signature ou image</value>
+  </data>
+  <data name="Image_Unreadable" xml:space="preserve">
+    <value>« {0} » n'est pas une image que Windows sait lire (PNG, JPEG, BMP ou GIF).</value>
+  </data>
+  <data name="Toolbar_ImageMenu" xml:space="preserve">
+    <value>Signature ou image…</value>
+  </data>
+  <data name="Stamp_Delete" xml:space="preserve">
+    <value>Supprimer l'image</value>
+  </data>
+  <data name="Status_ImageTool" xml:space="preserve">
+    <value>Tracez le cadre de l'image sur la page (un clic la pose à sa taille par défaut) ; Échap pour annuler</value>
+  </data>
+  <data name="Picker_Image" xml:space="preserve">
+    <value>Image</value>
+  </data>
 </root>

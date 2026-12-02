@@ -294,6 +294,11 @@
                                         <FontIcon Glyph="&#xEB9F;" />
                                     </MenuFlyoutItem.Icon>
                                 </MenuFlyoutItem>
+                                <MenuFlyoutItem Command="{x:Bind ViewModel.ChooseImageCommand}" Text="{l:Str Key=Toolbar_ImageMenu}">
+                                    <MenuFlyoutItem.Icon>
+                                        <FontIcon Glyph="&#xEE56;" />
+                                    </MenuFlyoutItem.Icon>
+                                </MenuFlyoutItem>
                                 <MenuFlyoutItem Command="{x:Bind ViewModel.RecognizeTextCommand}" Text="{l:Str Key=Toolbar_OcrMenu}">
                                     <MenuFlyoutItem.Icon>
                                         <FontIcon Glyph="&#xE8C1;" />
@@ -748,6 +753,11 @@
                                     <FontIcon Glyph="&#xE74D;" />
                                 </MenuFlyoutItem.Icon>
                             </MenuFlyoutItem>
+                            <MenuFlyoutItem Command="{x:Bind ViewModel.DeleteSelectedStampCommand}" Text="{l:Str Key=Stamp_Delete}">
+                                <MenuFlyoutItem.Icon>
+                                    <FontIcon Glyph="&#xE74D;" />
+                                </MenuFlyoutItem.Icon>
+                            </MenuFlyoutItem>
                             <MenuFlyoutItem Command="{x:Bind ViewModel.SelectAllTextCommand}" Text="{l:Str Key=Text_SelectAll}">
                                 <MenuFlyoutItem.Icon>
                                     <FontIcon Glyph="&#xE8B3;" />
@@ -853,6 +863,11 @@
                     Style="{StaticResource StatusTextStyle}"
                     Text="{l:Str Key=Status_TextTool}"
                     Visibility="{x:Bind ui:UiHelpers.VisibleIf(ViewModel.IsTextToolActive), Mode=OneWay}" />
+                <Rectangle Style="{StaticResource StatusSeparatorStyle}" Visibility="{x:Bind ui:UiHelpers.VisibleIf(ViewModel.IsImageToolActive), Mode=OneWay}" />
+                <TextBlock
+                    Style="{StaticResource StatusTextStyle}"
+                    Text="{l:Str Key=Status_ImageTool}"
+                    Visibility="{x:Bind ui:UiHelpers.VisibleIf(ViewModel.IsImageToolActive), Mode=OneWay}" />
                 <Rectangle Style="{StaticResource StatusSeparatorStyle}" Visibility="{x:Bind ui:UiHelpers.VisibleIf(ViewModel.IsRecognizing), Mode=OneWay}" />
                 <TextBlock
                     Style="{StaticResource StatusTextStyle}"

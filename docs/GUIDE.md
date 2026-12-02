@@ -166,6 +166,12 @@ Quand une nouvelle version est publiée, un bandeau l'annonce en haut de la fen�
 
 Avec la version portable (zip), le bouton ouvre la page de la version sur GitHub.
 
+## Signature ou image
+
+**Plus**, **Signature ou image…** : choisissez une image (votre signature scannée, un logo : PNG, JPEG, BMP, GIF), puis tracez son cadre sur la page à la souris ; un simple clic la pose à une taille par défaut. L'image garde ses proportions et sa transparence (une signature sur fond transparent ne cache pas la page). `Échap` abandonne.
+
+Un clic sur une image posée la sélectionne ; `Suppr` (ou clic droit, **Supprimer l'image**) la retire. Elle s'affiche et s'imprime dans Chrome, Edge et Acrobat. C'est une image de signature, pas une signature électronique à certificat.
+
 ## Mot de passe
 
 | Action | Comment |
@@ -190,4 +196,4 @@ Certains documents s'affichent sans pouvoir être modifiés (un bandeau l'indiqu
 
 ## Limites actuelles
 
-Quai PDF est un lecteur / éditeur **de base**. Pas encore d'autres annotations que les zones de texte, les notes, le surlignage, le soulignement et le texte barré (dessin, tampons…), de signature ni de modification du texte des pages.
+Quai PDF est un lecteur / éditeur **de base**. Pas encore d'autres annotations que les zones de texte, les notes, le surlignage, le soulignement et le texte barré (dessin, formes…), de signature électronique à certificat ni de modification du texte des pages.

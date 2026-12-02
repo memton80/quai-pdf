@@ -229,6 +229,9 @@ internal static class PdfiumNative
     /// <summary>Sous-type <c>/Highlight</c> (<c>FPDF_ANNOT_HIGHLIGHT</c>).</summary>
     public const int AnnotHighlight = 9;
 
+    /// <summary>Sous-type <c>/Stamp</c>, le tampon (<c>FPDF_ANNOT_STAMP</c>).</summary>
+    public const int AnnotStamp = 13;
+
     /// <summary>Sous-types <c>/Underline</c>, <c>/Squiggly</c>, <c>/StrikeOut</c> (<c>FPDF_ANNOT_UNDERLINE</c>…).</summary>
     public const int AnnotUnderline = 10;
     public const int AnnotSquiggly = 11;

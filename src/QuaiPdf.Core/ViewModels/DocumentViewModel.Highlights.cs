@@ -213,6 +213,7 @@ public sealed partial class DocumentViewModel
         // Un seul outil à la fois ; du texte déjà sélectionné est surligné tout de suite (comme dans Edge).
         IsTextToolActive = false;
         IsNoteToolActive = false;
+        IsImageToolActive = false;
         if (HasTextSelection && CanEdit)
         {
             _ = HighlightSelectedTextCommand.ExecuteAsync(null);

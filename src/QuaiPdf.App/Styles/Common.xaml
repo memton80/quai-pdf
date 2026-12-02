@@ -601,6 +601,14 @@
     </Style>
 
     <!-- Couleur du surligneur : un trait large comme une pointe biseautée. -->
+    <!-- Cadre d'une image (signature) en cours de tracé sur la page. -->
+    <Style x:Key="ImageFrameStyle" TargetType="Rectangle">
+        <Setter Property="Stroke" Value="{ThemeResource AccentFillColorDefaultBrush}" />
+        <Setter Property="StrokeThickness" Value="1.5" />
+        <Setter Property="StrokeDashArray" Value="4,2" />
+        <Setter Property="IsHitTestVisible" Value="False" />
+    </Style>
+
     <Style x:Key="HighlightSwatchStyle" TargetType="Rectangle">
         <Setter Property="Width" Value="18" />
         <Setter Property="Height" Value="10" />

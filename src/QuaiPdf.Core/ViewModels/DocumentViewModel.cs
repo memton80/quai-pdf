@@ -46,6 +46,7 @@ public sealed partial class DocumentViewModel : ObservableObject, IDisposable
     private readonly IImageWriter? _images;
     private readonly IPrintService? _printer;
     private readonly IOcrService? _ocr;
+    private readonly IImageReader? _imageReader;
     private readonly ILogger _logger;
     private readonly PdfHistory _history = new();
 
@@ -73,7 +74,8 @@ public sealed partial class DocumentViewModel : ObservableObject, IDisposable
         IUriLauncher? launcher = null,
         IImageWriter? images = null,
         IPrintService? printer = null,
-        IOcrService? ocr = null)
+        IOcrService? ocr = null,
+        IImageReader? imageReader = null)
     {
         _renderer = renderer;
         _dialogs = dialogs;
@@ -84,6 +86,7 @@ public sealed partial class DocumentViewModel : ObservableObject, IDisposable
         _images = images;
         _printer = printer;
         _ocr = ocr;
+        _imageReader = imageReader;
         _logger = logger ?? NullLogger<DocumentViewModel>.Instance;
         Zoom = 1;
         CurrentPageNumber = 1;
@@ -914,6 +917,7 @@ public sealed partial class DocumentViewModel : ObservableObject, IDisposable
         IsTextToolActive = false;
         IsHighlightToolActive = false;
         IsNoteToolActive = false;
+        IsImageToolActive = false;
         ResetText();
         _history.Clear();
         _fitWidthPending = false;
@@ -1014,6 +1018,8 @@ public sealed partial class DocumentViewModel : ObservableObject, IDisposable
         RecognizeTextCommand.NotifyCanExecuteChanged();
         ProtectCommand.NotifyCanExecuteChanged();
         RemoveProtectionCommand.NotifyCanExecuteChanged();
+        ChooseImageCommand.NotifyCanExecuteChanged();
+        DeleteSelectedStampCommand.NotifyCanExecuteChanged();
         RefreshTargetCommands();
     }
 }

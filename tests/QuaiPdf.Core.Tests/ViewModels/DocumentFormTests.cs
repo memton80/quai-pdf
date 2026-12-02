@@ -82,6 +82,19 @@ public sealed class DocumentFormTests : IDisposable
     }
 
     [Fact]
+    public async Task ValuesChangedTogether_AreAllWritten()
+    {
+        await OpenAsync(FormPdf.Create());
+        await _document.RefreshFormAsync();
+
+        _document.FormFields[0].Text = "Martin";
+        _document.FormFields[2].IsChecked = true;
+        _document.FormFields[4].SelectedIndex = 1;
+
+        await WaitAsync(() => !_document.IsBusy && PdfForms.Read(_document.Content!) is [{ Value: "Martin" }, _, { Value: "Oui" }, _, { Value: "BE" }, ..]);
+    }
+
+    [Fact]
     public async Task ReadOnlyDocument_FieldsCannotBeFilled()
     {
         var content = FormPdf.Create();

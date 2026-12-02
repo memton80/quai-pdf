@@ -70,6 +70,18 @@ internal sealed class FileDialogs : IFileDialogs
             : result.Path + ".png";
     }
 
+    public async Task<string?> PickImageToOpenAsync()
+    {
+        var picker = new FileOpenPicker(WindowId) { SuggestedStartLocation = PickerLocationId.PicturesLibrary };
+        foreach (var extension in new[] { ".png", ".jpg", ".jpeg", ".bmp", ".gif", ".tif", ".tiff" })
+        {
+            picker.FileTypeFilter.Add(extension);
+        }
+
+        var result = await picker.PickSingleFileAsync();
+        return result?.Path;
+    }
+
     public async Task<string?> PickFolderAsync()
     {
         var picker = new FolderPicker(WindowId) { SuggestedStartLocation = PickerLocationId.DocumentsLibrary };

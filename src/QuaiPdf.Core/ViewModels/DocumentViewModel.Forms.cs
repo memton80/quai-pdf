@@ -100,6 +100,8 @@ public sealed partial class FormFieldViewModel : ObservableObject
 /// <summary>Volet « Formulaire » : les champs du document, à remplir.</summary>
 public sealed partial class DocumentViewModel
 {
+    private readonly SemaphoreSlim _formWrites = new(1, 1);
+
     /// <summary>Champs du document (volet « Formulaire »), lus par <see cref="RefreshFormAsync"/>.</summary>
     public ObservableCollection<FormFieldViewModel> FormFields { get; } = [];
 
@@ -158,16 +160,33 @@ public sealed partial class DocumentViewModel
         HasFormFields = FormFields.Count > 0;
     }
 
-    /// <summary>Écrit la valeur d'un champ dans le document (modification annulable), puis relit le formulaire.</summary>
+    /// <summary>
+    /// Écrit la valeur d'un champ dans le document (modification annulable), puis relit le formulaire. Les valeurs
+    /// changées coup sur coup (une case cochée pendant qu'un texte s'écrit) attendent leur tour : aucune ne se perd.
+    /// </summary>
     internal async Task SetFieldValueAsync(FormFieldViewModel field, string value)
     {
         var name = field.Name;
-        var selection = SelectedIndices;
-        if (!await ApplyAsync(content => PdfForms.SetValue(content, name, value), _ => selection, scrollToSelection: false))
+        await _formWrites.WaitAsync();
+        try
         {
-            // Refusé ou en échec : le contrôle reprend la valeur du document.
-            field.Load(field.Field, CanEdit);
-            return;
+            // Une autre opération (enregistrement, rotation…) peut être en cours : on l'attend un peu.
+            for (var waited = 0; IsBusy && waited < 200; waited++)
+            {
+                await Task.Delay(50);
+            }
+
+            var selection = SelectedIndices;
+            if (!await ApplyAsync(content => PdfForms.SetValue(content, name, value), _ => selection, scrollToSelection: false))
+            {
+                // Refusé ou en échec : le contrôle reprend la valeur du document.
+                field.Load(field.Field, CanEdit);
+                return;
+            }
+        }
+        finally
+        {
+            _formWrites.Release();
         }
 
         _logger.LogInformation("Champ de formulaire rempli");

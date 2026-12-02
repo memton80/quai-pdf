@@ -168,6 +168,10 @@ public sealed class FakeFileDialogs : IFileDialogs
     }
 
     public Task<string?> PickFolderAsync() => Task.FromResult(FolderPath);
+
+    public string? ImageToOpen { get; set; }
+
+    public Task<string?> PickImageToOpenAsync() => Task.FromResult(ImageToOpen);
 }
 
 public sealed class FakePrinter : IPrintService
@@ -201,6 +205,14 @@ public sealed class FakeOcr : IOcrService
         cancellationToken.ThrowIfCancellationRequested();
         return Task.FromResult(Words);
     }
+}
+
+public sealed class FakeImageReader : IImageReader
+{
+    /// <summary>Image rendue (200 × 100, noire et opaque), ou <c>null</c> pour une image illisible.</summary>
+    public PdfPageImage? Image { get; set; } = new(Enumerable.Range(0, 200 * 100 * 4).Select(i => (byte)(i % 4 == 3 ? 255 : 0)).ToArray(), 200, 100);
+
+    public Task<PdfPageImage?> ReadAsync(string path, int maxSide) => Task.FromResult(Image);
 }
 
 public sealed class FakeImageWriter : IImageWriter
