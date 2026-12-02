@@ -131,6 +131,29 @@ public sealed class FakeFileDialogs : IFileDialogs
         SuggestedName = suggestedFileName;
         return Task.FromResult(SavePath);
     }
+
+    public string? ImagePath { get; set; }
+
+    public string? FolderPath { get; set; }
+
+    public Task<string?> PickImageSaveLocationAsync(string suggestedFileName, string? folder)
+    {
+        SuggestedName = suggestedFileName;
+        return Task.FromResult(ImagePath);
+    }
+
+    public Task<string?> PickFolderAsync() => Task.FromResult(FolderPath);
+}
+
+public sealed class FakeImageWriter : IImageWriter
+{
+    public List<(string Path, PdfPageImage Image, double Dpi)> Saved { get; } = [];
+
+    public Task SavePngAsync(string path, PdfPageImage image, double dpi)
+    {
+        Saved.Add((path, image, dpi));
+        return Task.CompletedTask;
+    }
 }
 
 public sealed class FakeLauncher : IUriLauncher

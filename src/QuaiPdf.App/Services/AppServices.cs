@@ -52,6 +52,7 @@ internal static class AppServices
         services.AddSingleton<IFileDialogs>(provider => provider.GetRequiredService<FileDialogs>());
         services.AddSingleton<IClipboard, ClipboardService>();
         services.AddSingleton<IUriLauncher, UriLauncher>();
+        services.AddSingleton<IImageWriter, PngWriter>();
         services.AddSingleton<FeedbackSender>();
 
         // PDF : affichage et texte par PDFium, modifications par PDFsharp (dans QuaiPdf.Core)
@@ -67,7 +68,8 @@ internal static class AppServices
                 provider.GetRequiredService<IStrings>(),
                 provider.GetRequiredService<IClipboard>(),
                 provider.GetRequiredService<ILogger<DocumentViewModel>>(),
-                provider.GetRequiredService<IUriLauncher>()),
+                provider.GetRequiredService<IUriLauncher>(),
+                provider.GetRequiredService<IImageWriter>()),
             provider.GetRequiredService<IFileDialogs>(),
             provider.GetRequiredService<ILogger<WorkspaceViewModel>>(),
             provider.GetRequiredService<IRecentFiles>()));

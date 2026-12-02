@@ -13,6 +13,7 @@ using QuaiPdf.Core.Localization;
 using QuaiPdf.Core.Models;
 using QuaiPdf.Core.Pdf;
 using QuaiPdf.Core.Pdf.Text;
+using QuaiPdf.Core.Services;
 using QuaiPdf.Core.Storage;
 using QuaiPdf.Core.Updates;
 using QuaiPdf.Core.ViewModels;
@@ -118,6 +119,13 @@ internal static class SmokeTest
             var rendered = document.Rendered as PdfiumRenderedPdf ?? throw new InvalidOperationException("Moteur d'affichage inattendu.");
             var image = await rendered.RenderAsync(0, 400);
             Check(image is { Width: 400 }, $"rendu direct de la page 1 : {image?.Width} px de large");
+
+            // « Exporter la page en image » : l'encodeur PNG de Windows écrit un vrai PNG.
+            var png = Path.Combine(directory, "page-1.png");
+            await services.GetRequiredService<IImageWriter>().SavePngAsync(png, image!, 150);
+            var header = File.ReadAllBytes(png).Take(8).ToArray();
+            Check(header.SequenceEqual(new byte[] { 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A }), "page exportée en PNG");
+            report.Add($"Page exportée en PNG : {new FileInfo(png).Length} octets");
             await WaitForAsync(() => window.View.RenderedPageCount > 0, "pages dessinées à l'écran");
             report.Add($"Pages dessinées à l'écran : {window.View.RenderedPageCount}");
             await Task.Delay(800);

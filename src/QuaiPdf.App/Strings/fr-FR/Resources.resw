@@ -702,4 +702,37 @@
   <data name="Zoom_FullScreen" xml:space="preserve">
     <value>Plein écran</value>
   </data>
+  <data name="Document_ImageFileName" xml:space="preserve">
+    <value>{0} - page {1}</value>
+  </data>
+  <data name="Document_SplitFileName" xml:space="preserve">
+    <value>{0} - page {1}.pdf</value>
+  </data>
+  <data name="Error_ExportImageTitle" xml:space="preserve">
+    <value>Exporter la page en image</value>
+  </data>
+  <data name="Error_ExportForbidden" xml:space="preserve">
+    <value>L'auteur de ce document a interdit d'en copier le contenu : Quai PDF respecte ce choix.</value>
+  </data>
+  <data name="Error_SplitTitle" xml:space="preserve">
+    <value>Diviser le document</value>
+  </data>
+  <data name="Split_ReplaceTitle" xml:space="preserve">
+    <value>Remplacer des fichiers ?</value>
+  </data>
+  <data name="Split_ReplaceMessage" xml:space="preserve">
+    <value>{0} fichier(s) du même nom existent déjà dans « {1} ». Les remplacer ?</value>
+  </data>
+  <data name="Toolbar_InsertBlankMenu" xml:space="preserve">
+    <value>Insérer une page blanche</value>
+  </data>
+  <data name="Toolbar_SplitMenu" xml:space="preserve">
+    <value>Diviser en fichiers d'une page…</value>
+  </data>
+  <data name="Toolbar_ExportImageMenu" xml:space="preserve">
+    <value>Exporter la page en image…</value>
+  </data>
+  <data name="Picker_PngImage" xml:space="preserve">
+    <value>Image PNG</value>
+  </data>
 </root>

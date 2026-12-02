@@ -11,4 +11,10 @@ public interface IFileDialogs
 
     /// <summary>Emplacement d'enregistrement d'un PDF ; <c>null</c> si l'utilisateur annule.</summary>
     Task<string?> PickSaveLocationAsync(string suggestedFileName, string? folder);
+
+    /// <summary>Emplacement d'enregistrement d'une image PNG ; <c>null</c> si l'utilisateur annule.</summary>
+    Task<string?> PickImageSaveLocationAsync(string suggestedFileName, string? folder);
+
+    /// <summary>Dossier où écrire plusieurs fichiers ; <c>null</c> si l'utilisateur annule.</summary>
+    Task<string?> PickFolderAsync();
 }

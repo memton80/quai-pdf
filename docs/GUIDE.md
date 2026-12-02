@@ -81,12 +81,15 @@ La vignette de la page affichée est sélectionnée (barre de couleur à sa gauc
 | Supprimer | `Suppr` dans les vignettes, ou **Supprimer** (une page au moins doit rester) ; les signets et les liens qui menaient à une page supprimée disparaissent avec elle |
 | Insérer les pages d'autres PDF | `Ctrl+I` : elles arrivent après la page en cours, avec leurs signets |
 | Extraire des pages dans un nouveau PDF | `Ctrl+E` (les signets de ces pages suivent) |
+| Insérer une page blanche | **Plus**, **Insérer une page blanche** : après la page en cours, de la même taille |
+| Diviser en fichiers d'une page | **Plus**, **Diviser en fichiers d'une page…**, puis un dossier : « nom - page 01.pdf », « nom - page 02.pdf »… |
+| Exporter une page en image | **Plus**, **Exporter la page en image…** : un PNG net à l'impression (150 points par pouce) |
 | Propriétés (titre, auteur…) | `Ctrl+D` |
 | Annuler / rétablir | `Ctrl+Z` / `Ctrl+Y` (30 étapes) |
 | Enregistrer / enregistrer sous | `Ctrl+S` / `Ctrl+Maj+S`, ou le bouton **Enregistrer** et sa flèche (sur un document en lecture seule, **Enregistrer** en fait une copie) |
 | Fermer l'onglet | `Ctrl+W` |
 
-Les commandes de pages les plus courantes (**Pivoter**, **Supprimer**) sont dans la barre ; les autres (**Monter**, **Descendre**, **Insérer**, **Extraire**, **Propriétés**…) dans le menu **Plus**.
+Les commandes de pages les plus courantes (**Pivoter**, **Supprimer**) sont dans la barre ; les autres (**Monter**, **Descendre**, **Insérer**, **Extraire**, **Page blanche**, **Diviser**, **Exporter en image**, **Propriétés**…) dans le menu **Plus**.
 
 Une page supprimée, ou laissée de côté par **Extraire**, ne reste jamais cachée dans le fichier enregistré : même quand un signet, un lien ou un champ de formulaire la désignait, son contenu n'y est plus.
 

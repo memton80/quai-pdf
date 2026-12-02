@@ -45,4 +45,35 @@ internal sealed class FileDialogs : IFileDialogs
             ? result.Path
             : result.Path + ".pdf";
     }
+
+    public async Task<string?> PickImageSaveLocationAsync(string suggestedFileName, string? folder)
+    {
+        var picker = new FileSavePicker(WindowId)
+        {
+            SuggestedStartLocation = PickerLocationId.PicturesLibrary,
+            SuggestedFileName = suggestedFileName,
+        };
+        picker.FileTypeChoices.Add(Loc.Get("Picker_PngImage"), [".png"]);
+        if (!string.IsNullOrEmpty(folder) && Directory.Exists(folder))
+        {
+            picker.SuggestedFolder = folder;
+        }
+
+        var result = await picker.PickSaveFileAsync();
+        if (result is null)
+        {
+            return null;
+        }
+
+        return string.Equals(Path.GetExtension(result.Path), ".png", StringComparison.OrdinalIgnoreCase)
+            ? result.Path
+            : result.Path + ".png";
+    }
+
+    public async Task<string?> PickFolderAsync()
+    {
+        var picker = new FolderPicker(WindowId) { SuggestedStartLocation = PickerLocationId.DocumentsLibrary };
+        var result = await picker.PickSingleFolderAsync();
+        return result?.Path;
+    }
 }

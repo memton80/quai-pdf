@@ -220,6 +220,41 @@ public sealed class PdfOperationsTests
     }
 
     [Fact]
+    public void InsertBlank_AddsPageOfSameSizeAndRotation()
+    {
+        var rotated = PdfOperations.Rotate(SamplePdf.Create(3), [1], 90);
+
+        var content = PdfOperations.InsertBlank(rotated, 2, like: 1);
+
+        Assert.Equal(4, PdfOperations.PageCount(content));
+        Assert.Equal([0, 1, 1, 2], SamplePdf.Identify(content));
+        Assert.Equal([0, 90, 90, 0], PdfOperations.PageRotations(content));
+        Assert.Equal(PdfOperations.PageSizes(content)[1], PdfOperations.PageSizes(content)[2]);
+        Assert.Equal(PdfEditability.Editable, PdfOperations.Inspect(content));
+    }
+
+    [Fact]
+    public void InsertBlank_IsBlankForPdfium()
+    {
+        var content = PdfOperations.InsertBlank(SamplePdf.Create(1), 1, like: 0);
+
+        using var text = QuaiPdf.Core.Pdf.Text.PdfTextDocument.Open(content, null);
+        Assert.Equal(2, text.PageCount);
+        Assert.Equal(0, text.GetPage(1).CharCount);
+    }
+
+    [Fact]
+    public void Split_GivesOneDocumentPerPageWithItsBookmarks()
+    {
+        var parts = PdfOperations.Split(SamplePdf.CreateWithOutline());
+
+        Assert.Equal(3, parts.Count);
+        Assert.Equal([[0], [1], [2]], parts.Select(SamplePdf.Identify));
+        using var second = QuaiPdf.Core.Pdf.Text.PdfTextDocument.Open(parts[1], null);
+        Assert.Equal(["Contexte"], second.Outline().Select(i => i.Title));
+    }
+
+    [Fact]
     public void Metadata_RoundTrips()
     {
         var metadata = new PdfMetadata("Titre é", "Alice", "Sujet", "un, deux");

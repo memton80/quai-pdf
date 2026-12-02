@@ -204,6 +204,43 @@ public static class PdfOperations
             throw new ArgumentException("Aucune page à extraire.", nameof(pages));
         }
 
+        return ExtractFrom(source, indices, PdfOutlines.Read(source));
+    }
+
+    /// <summary>
+    /// Divise un document en documents d'une page chacun (avec leurs signets), dans l'ordre ; le document n'est lu
+    /// qu'une fois.
+    /// </summary>
+    public static IReadOnlyList<byte[]> Split(byte[] content)
+    {
+        using var source = Open(content, PdfDocumentOpenMode.Import);
+        var outline = PdfOutlines.Read(source);
+        return [.. Enumerable.Range(0, source.PageCount).Select(page => ExtractFrom(source, [page], outline))];
+    }
+
+    /// <summary>
+    /// Insère une page blanche à la position <paramref name="index"/>, de la taille et de l'orientation de la page
+    /// <paramref name="like"/> (zone visible et rotation comprises).
+    /// </summary>
+    public static byte[] InsertBlank(byte[] content, int index, int like)
+    {
+        return Transform(content, document =>
+        {
+            var model = document.Pages[Math.Clamp(like, 0, document.PageCount - 1)];
+            var page = document.InsertPage(Math.Clamp(index, 0, document.PageCount));
+            page.MediaBox = model.MediaBox;
+            var crop = model.Elements.GetRectangle("/CropBox");
+            if (!crop.IsZero)
+            {
+                page.CropBox = crop;
+            }
+
+            page.Rotate = NormalizeRotation(model.Rotate);
+        });
+    }
+
+    private static byte[] ExtractFrom(PdfDocument source, IReadOnlyList<int> indices, IReadOnlyList<PdfOutlineEntry> outline)
+    {
         using var result = new PdfDocument();
         result.Version = Math.Max(result.Version, source.Version);
         foreach (var index in indices)
@@ -212,7 +249,7 @@ public static class PdfOperations
         }
 
         var positions = indices.Select((page, position) => (page, position)).ToDictionary(p => p.page, p => p.position);
-        PdfOutlines.Add(result, PdfOutlines.Read(source), p => positions.TryGetValue(p, out var position) ? result.Pages[position] : null);
+        PdfOutlines.Add(result, outline, p => positions.TryGetValue(p, out var position) ? result.Pages[position] : null);
         CopyMetadata(source, result);
         return Save(result, imported: true);
     }
