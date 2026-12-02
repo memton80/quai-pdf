@@ -79,6 +79,67 @@ internal sealed class DialogService : IDialogService
             return await ShowAsync(dialog) == ContentDialogResult.Primary ? box.Password : null;
         });
 
+    public Task<string?> PromptNewPasswordAsync(string fileName) =>
+        OnUiAsync(async () =>
+        {
+            var first = new PasswordBox { Header = Loc.Get("NewPassword_Field") };
+            var second = new PasswordBox { Header = Loc.Get("NewPassword_Confirm") };
+            var panel = new StackPanel { Spacing = 12 };
+            panel.Children.Add(new TextBlock { Text = Loc.Format("NewPassword_Message", fileName), TextWrapping = TextWrapping.Wrap });
+            panel.Children.Add(first);
+            panel.Children.Add(second);
+            panel.Children.Add(new TextBlock
+            {
+                Text = Loc.Get("NewPassword_Hint"),
+                Style = Application.Current.Resources.TryGetValue("DialogHintStyle", out var hint) ? hint as Style : null,
+            });
+
+            var dialog = new ContentDialog
+            {
+                Title = Loc.Get("NewPassword_Title"),
+                Content = panel,
+                PrimaryButtonText = Loc.Get("NewPassword_Ok"),
+                CloseButtonText = Loc.Get("Common_Cancel"),
+                DefaultButton = ContentDialogButton.Primary,
+                IsPrimaryButtonEnabled = false,
+            };
+
+            // « Continuer » seulement avec deux fois le même mot de passe, assez long.
+            void Check(object sender, RoutedEventArgs args) => dialog.IsPrimaryButtonEnabled =
+                first.Password.Length >= QuaiPdf.Core.Pdf.PdfProtection.MinPasswordLength && first.Password == second.Password;
+            first.PasswordChanged += Check;
+            second.PasswordChanged += Check;
+            dialog.Opened += (_, _) => first.Focus(FocusState.Programmatic);
+
+            return await ShowAsync(dialog) == ContentDialogResult.Primary ? first.Password : null;
+        });
+
+    public Task<string?> PromptOwnerPasswordAsync(string fileName, bool isRetry) =>
+        OnUiAsync(async () =>
+        {
+            var box = new PasswordBox();
+            AutomationProperties.SetName(box, Loc.Get("OwnerPassword_Title"));
+            var panel = new StackPanel { Spacing = 12 };
+            panel.Children.Add(new TextBlock
+            {
+                Text = Loc.Format(isRetry ? "OwnerPassword_Retry" : "OwnerPassword_Message", fileName),
+                TextWrapping = TextWrapping.Wrap,
+            });
+            panel.Children.Add(box);
+
+            var dialog = new ContentDialog
+            {
+                Title = Loc.Get("OwnerPassword_Title"),
+                Content = panel,
+                PrimaryButtonText = Loc.Get("NewPassword_Ok"),
+                CloseButtonText = Loc.Get("Common_Cancel"),
+                DefaultButton = ContentDialogButton.Primary,
+            };
+            dialog.Opened += (_, _) => box.Focus(FocusState.Programmatic);
+
+            return await ShowAsync(dialog) == ContentDialogResult.Primary ? box.Password : null;
+        });
+
     public Task<SaveChoice> AskSaveChangesAsync(string fileName) =>
         OnUiAsync(async () =>
         {

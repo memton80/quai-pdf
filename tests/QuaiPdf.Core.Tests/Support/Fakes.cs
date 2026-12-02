@@ -103,6 +103,20 @@ public sealed class FakeDialogs : IDialogService
         return Task.FromResult(Passwords.Count > 0 ? Passwords.Dequeue() : null);
     }
 
+    public string? NewPassword { get; set; }
+
+    public Queue<string?> OwnerPasswords { get; } = new();
+
+    public List<bool> OwnerPasswordRetries { get; } = [];
+
+    public Task<string?> PromptNewPasswordAsync(string fileName) => Task.FromResult(NewPassword);
+
+    public Task<string?> PromptOwnerPasswordAsync(string fileName, bool isRetry)
+    {
+        OwnerPasswordRetries.Add(isRetry);
+        return Task.FromResult(OwnerPasswords.Count > 0 ? OwnerPasswords.Dequeue() : null);
+    }
+
     public Task<SaveChoice> AskSaveChangesAsync(string fileName)
     {
         SaveQuestions++;

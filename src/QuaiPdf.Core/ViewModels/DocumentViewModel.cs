@@ -1012,6 +1012,8 @@ public sealed partial class DocumentViewModel : ObservableObject, IDisposable
         RefreshPageCommands();
         PrintCommand.NotifyCanExecuteChanged();
         RecognizeTextCommand.NotifyCanExecuteChanged();
+        ProtectCommand.NotifyCanExecuteChanged();
+        RemoveProtectionCommand.NotifyCanExecuteChanged();
         RefreshTargetCommands();
     }
 }

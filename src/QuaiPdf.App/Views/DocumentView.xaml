@@ -316,6 +316,16 @@
                                         <FontIcon Glyph="&#xE749;" />
                                     </MenuFlyoutItem.Icon>
                                 </MenuFlyoutItem>
+                                <MenuFlyoutItem Command="{x:Bind ViewModel.ProtectCommand}" Text="{l:Str Key=Toolbar_ProtectMenu}">
+                                    <MenuFlyoutItem.Icon>
+                                        <FontIcon Glyph="&#xE72E;" />
+                                    </MenuFlyoutItem.Icon>
+                                </MenuFlyoutItem>
+                                <MenuFlyoutItem Command="{x:Bind ViewModel.RemoveProtectionCommand}" Text="{l:Str Key=Toolbar_UnprotectMenu}">
+                                    <MenuFlyoutItem.Icon>
+                                        <FontIcon Glyph="&#xE785;" />
+                                    </MenuFlyoutItem.Icon>
+                                </MenuFlyoutItem>
                                 <MenuFlyoutItem Command="{x:Bind ViewModel.SaveAsCommand}" Text="{l:Str Key=Toolbar_SaveAs}">
                                     <MenuFlyoutItem.Icon>
                                         <FontIcon Glyph="&#xE792;" />

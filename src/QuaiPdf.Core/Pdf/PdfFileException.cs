@@ -7,6 +7,9 @@ public enum PdfProblem
 
     /// <summary>Le fichier est protégé par un mot de passe.</summary>
     Protected,
+
+    /// <summary>Le mot de passe donné ouvre le document mais n'en lève pas la protection (il faut celui du propriétaire).</summary>
+    OwnerPasswordNeeded,
 }
 
 /// <summary>Fichier PDF impossible à lire ou à modifier ; <see cref="Problem"/> donne le message à afficher.</summary>

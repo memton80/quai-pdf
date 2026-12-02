@@ -320,6 +320,7 @@ public sealed partial class WorkspaceViewModel : ObservableObject, IDisposable
     private void Subscribe(DocumentViewModel document)
     {
         document.PropertyChanged += OnDocumentPropertyChanged;
+        document.OpenRequested += OnOpenRequested;
         document.IsOpenElsewhere = path => Documents.Any(d =>
             !ReferenceEquals(d, document) && string.Equals(d.FilePath, path, StringComparison.OrdinalIgnoreCase));
     }
@@ -327,7 +328,20 @@ public sealed partial class WorkspaceViewModel : ObservableObject, IDisposable
     private void Unsubscribe(DocumentViewModel document)
     {
         document.PropertyChanged -= OnDocumentPropertyChanged;
+        document.OpenRequested -= OnOpenRequested;
         document.IsOpenElsewhere = null;
+    }
+
+    private async void OnOpenRequested(object? sender, string path)
+    {
+        try
+        {
+            await OpenFileAsync(path);
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            _logger.LogWarning(ex, "Ouverture demandée par un document impossible");
+        }
     }
 
     private void OnDocumentPropertyChanged(object? sender, PropertyChangedEventArgs e)

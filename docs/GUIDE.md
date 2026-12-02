@@ -166,6 +166,13 @@ Quand une nouvelle version est publiée, un bandeau l'annonce en haut de la fen�
 
 Avec la version portable (zip), le bouton ouvre la page de la version sur GitHub.
 
+## Mot de passe
+
+| Action | Comment |
+|---|---|
+| Protéger un PDF par mot de passe | **Plus**, **Protéger par mot de passe…** : tapez deux fois le mot de passe (au moins 4 caractères), puis choisissez où enregistrer la **copie protégée** (chiffrement AES-256). Le document ouvert ne change pas. Gardez bien le mot de passe : il ne peut pas être retrouvé. |
+| Retirer la protection | sur un document protégé, **Plus**, **Enregistrer une copie sans mot de passe…** : Quai PDF essaie le mot de passe donné à l'ouverture, sinon demande celui du propriétaire du document, puis enregistre une copie libre et propose de l'ouvrir. |
+
 ## Lecture seule
 
 Certains documents s'affichent sans pouvoir être modifiés (un bandeau l'indique) :

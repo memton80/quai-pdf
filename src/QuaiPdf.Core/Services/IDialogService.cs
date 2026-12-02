@@ -34,6 +34,18 @@ public interface IDialogService
     /// <summary>Mot de passe d'un PDF protégé ; <c>null</c> si l'utilisateur annule. Jamais enregistré.</summary>
     Task<string?> PromptPasswordAsync(string fileName, bool isRetry);
 
+    /// <summary>
+    /// Nouveau mot de passe pour une copie protégée, tapé deux fois ; <c>null</c> si l'utilisateur annule. Jamais
+    /// enregistré.
+    /// </summary>
+    Task<string?> PromptNewPasswordAsync(string fileName);
+
+    /// <summary>
+    /// Mot de passe du propriétaire d'un document (celui qui permet d'en retirer la protection) ; <c>null</c> si
+    /// l'utilisateur annule. Jamais enregistré.
+    /// </summary>
+    Task<string?> PromptOwnerPasswordAsync(string fileName, bool isRetry);
+
     /// <summary>Modifications non enregistrées : enregistrer, abandonner ou annuler l'action en cours.</summary>
     Task<SaveChoice> AskSaveChangesAsync(string fileName);
 
