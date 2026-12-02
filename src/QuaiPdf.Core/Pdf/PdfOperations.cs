@@ -164,7 +164,7 @@ public static class PdfOperations
         var imports = sources.Select(source => Open(source, PdfDocumentOpenMode.Import)).ToList();
         try
         {
-            return Transform(content, document =>
+            return Transform(content, imported: true, change: document =>
             {
                 var position = Math.Clamp(index, 0, document.PageCount);
                 foreach (var import in imports)
@@ -204,7 +204,7 @@ public static class PdfOperations
         }
 
         CopyMetadata(source, result);
-        return Save(result);
+        return Save(result, imported: true);
     }
 
     public static PdfMetadata ReadMetadata(byte[] content)
@@ -228,15 +228,18 @@ public static class PdfOperations
 
     internal static int NormalizeRotation(int degrees) => ((degrees % 360) + 360) % 360;
 
-    internal static byte[] Transform(byte[] content, Action<PdfDocument> change)
+    internal static byte[] Transform(byte[] content, Action<PdfDocument> change, bool imported = false)
     {
         using var document = Open(content, PdfDocumentOpenMode.Modify);
         change(document);
-        return Save(document);
+        return Save(document, imported);
     }
 
-    private static byte[] Save(PdfDocument document)
+    /// <param name="imported">Le document a reçu des pages d'un autre PDF (voir <see cref="PdfOrphanPages.Detach"/>).</param>
+    private static byte[] Save(PdfDocument document, bool imported = false)
     {
+        // Une page supprimée, ou tirée d'un autre PDF par un lien, ne doit pas rester cachée dans le fichier.
+        PdfOrphanPages.Detach(document, imported);
         using var output = new MemoryStream();
         document.Save(output, false);
         return output.ToArray();
