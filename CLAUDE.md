@@ -19,6 +19,10 @@ Avant d'écrire une brique toi-même, cherche une bibliothèque ou un composant 
 | DI, logs | `Microsoft.Extensions.*` + `Serilog` (fichier) |
 | Réglages | `System.Text.Json`, dossier `%LOCALAPPDATA%\QuaiPdf` |
 | Sélecteurs de fichiers | `Microsoft.Windows.Storage.Pickers` (Windows App SDK) |
+| Reconnaissance du texte (OCR) | `Windows.Media.Ocr` (moteur de Windows, langues installées, aucune connexion) |
+| Impression | boîte `PrintDlgEx` de Windows + `FPDF_RenderPage` de PDFium sur l'imprimante, page aplatie (`FPDFPage_Flatten`) comme Chrome |
+| Images (signature, export PNG) | `BitmapDecoder` / `BitmapEncoder` de Windows |
+| Deux pages côte à côte | `Views/SpreadLayout.cs` (`VirtualizingLayout` de WinUI), calcul dans `PageSpreads` |
 | Mises à jour | code de Quai (`Updates/`, `UpdateBannerViewModel`), `Semver`, releases GitHub de `memton80/quai-pdf` |
 | Tests | `xUnit` |
 
